@@ -1,9 +1,9 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-11-20T17:36:12.282Z",
-    "createdAt": "2026-11-20T17:36:12.282Z",
-    "versionId": "a07670b6-28cf-4500-99ef-e0a5c4542925",
+    "updatedAt": "2026-11-26T07:39:11.934Z",
+    "createdAt": "2026-11-26T07:39:11.934Z",
+    "versionId": "df27dbd6-e283-415e-8e21-06ac325b768d",
     "workflowId": "cn53h7CvFFZi1TPo",
     "nodes": [
       {
@@ -30,13 +30,13 @@
             "allowedOrigins": "*"
           }
         },
-        "id": "d3aab669-6392-48ef-a43d-b57d7bba9fea",
+        "id": "9a3e1563-9208-44d4-ac6f-5e4ab74d91b7",
         "name": "Onboarding form1",
         "type": "n8n-nodes-base.webhook",
         "typeVersion": 2,
         "position": [
-          3104,
-          4464
+          6400,
+          7424
         ],
         "webhookId": "542dfdfc-5b3e-4365-b4e0-86a492c26299"
       },
@@ -55,26 +55,26 @@
             }
           }
         },
-        "id": "eb345db0-2eeb-4925-b310-afc3f94c6fae",
+        "id": "e3fb847e-698b-420a-8a46-59ce8dd85e89",
         "name": "Respond with HTML page1",
         "type": "n8n-nodes-base.respondToWebhook",
         "typeVersion": 1.1,
         "position": [
-          3552,
-          4032
+          6848,
+          6992
         ]
       },
       {
         "parameters": {
           "jsCode": "// Turns the multipart submission into one clean, structured item.\n// Answers arrive as a JSON string in the \"payload\" form field;\n// uploaded files arrive as binary properties \"Profile_Picture\" (JPG/PNG, optional)\n// and \"Upload_your_CV\" (PDF, only when the Consultant Roster form was completed).\nconst item = $input.first();\nconst body = item.json.body || {};\n\nlet answers;\ntry {\n  answers = JSON.parse(body.payload || '{}');\n} catch (e) {\n  throw new Error('Could not parse the \"payload\" field as JSON: ' + e.message);\n}\n\nconst binary = item.binary || {};\nconst files = {};\nfor (const key of Object.keys(binary)) {\n  files[key] = {\n    fileName: binary[key].fileName,\n    mimeType: binary[key].mimeType,\n    fileSize: binary[key].fileSize,\n    binaryProperty: key,\n  };\n}\n\nconst member = answers.networkMember || {};\n\nreturn [{\n  json: {\n    receivedAt: new Date().toISOString(),\n    // Flat convenience fields used by the Google Drive nodes\n    'First Name': member.firstName || '',\n    'Last Name': member.lastName || '',\n    'Email': member.email || '',\n    hasCV: Object.prototype.hasOwnProperty.call(binary, 'Upload_your_CV'),\n    hasProfilePicture: Object.prototype.hasOwnProperty.call(binary, 'Profile_Picture'),\n    ...answers,\n    files,\n  },\n  binary,\n}];\n"
         },
-        "id": "d7c7b101-e2f6-494a-941c-c80c120e4b5b",
+        "id": "60341300-edbf-4f20-9492-6d577400b69b",
         "name": "Normalise submission1",
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          3488,
-          4528
+          6784,
+          7488
         ]
       },
       {
@@ -92,13 +92,13 @@
             }
           }
         },
-        "id": "00535fdb-cc64-49fc-b610-77ee2db00d70",
+        "id": "38cdbcad-3783-4099-92c7-0e42f62210fb",
         "name": "Respond OK1",
         "type": "n8n-nodes-base.respondToWebhook",
         "typeVersion": 1.1,
         "position": [
-          3728,
-          4336
+          7024,
+          7296
         ]
       },
       {
@@ -126,13 +126,13 @@
           },
           "options": {}
         },
-        "id": "82bb6ac2-c497-468e-8e98-34757da0b866",
+        "id": "2311dd76-dd44-4cff-bc4f-c94712ac769a",
         "name": "Has CV?",
         "type": "n8n-nodes-base.if",
         "typeVersion": 2.2,
         "position": [
-          4128,
-          4144
+          7424,
+          7104
         ]
       },
       {
@@ -158,10 +158,10 @@
         "type": "n8n-nodes-base.googleDrive",
         "typeVersion": 3,
         "position": [
-          4368,
-          4064
+          7664,
+          7024
         ],
-        "id": "f17a4852-e3cd-4aaf-a063-cc988f9ff481",
+        "id": "493100b1-bc28-429c-9b05-7877aa1df723",
         "name": "Upload_CV",
         "credentials": {
           "googleDriveOAuth2Api": {
@@ -187,10 +187,10 @@
         "type": "n8n-nodes-base.set",
         "typeVersion": 3.4,
         "position": [
-          4608,
-          4064
+          7904,
+          7024
         ],
-        "id": "67963593-be15-4165-9346-bbd3fed9a48f",
+        "id": "08a3235b-1dd1-4a18-b622-0e9490af74a2",
         "name": "Edit Fields"
       },
       {
@@ -218,13 +218,13 @@
           },
           "options": {}
         },
-        "id": "2f0b014f-0146-4fb3-908e-6f7f67619253",
+        "id": "4787000c-7b2b-411e-95c2-38e18cfb31a0",
         "name": "Has headshot?",
         "type": "n8n-nodes-base.if",
         "typeVersion": 2.2,
         "position": [
-          4128,
-          4576
+          7424,
+          7536
         ]
       },
       {
@@ -250,10 +250,10 @@
         "type": "n8n-nodes-base.googleDrive",
         "typeVersion": 3,
         "position": [
-          4368,
-          4496
+          7664,
+          7456
         ],
-        "id": "b6c8e4ea-46fd-4d58-9381-6d2d674c7dc9",
+        "id": "70cd8e3f-5252-4395-8c59-ec3ea92690e3",
         "name": "Upload_Image",
         "alwaysOutputData": true,
         "credentials": {
@@ -281,10 +281,10 @@
         "type": "n8n-nodes-base.set",
         "typeVersion": 3.4,
         "position": [
-          4608,
-          4496
+          7904,
+          7456
         ],
-        "id": "2b8668bb-99d2-4d98-aa3c-4bc40c8dd3fd",
+        "id": "fd01c73f-430d-4c3d-bda4-813fe36e7a99",
         "name": "Edit Fields5"
       },
       {
@@ -301,13 +301,13 @@
           },
           "options": {}
         },
-        "id": "c34d0676-ffd8-405b-9e76-196093b2c7af",
+        "id": "4bbd8ccf-0a53-43fa-a9a9-0c8ca7ab35bf",
         "name": "No CV",
         "type": "n8n-nodes-base.set",
         "typeVersion": 3.4,
         "position": [
-          4368,
-          4240
+          7664,
+          7200
         ]
       },
       {
@@ -324,35 +324,35 @@
           },
           "options": {}
         },
-        "id": "3a400b00-6965-4914-8be9-414753e0631f",
+        "id": "f781fdc8-bec3-4847-802c-10630d18e2aa",
         "name": "No headshot",
         "type": "n8n-nodes-base.set",
         "typeVersion": 3.4,
         "position": [
-          4368,
-          4672
+          7664,
+          7632
         ]
       },
       {
         "parameters": {},
-        "id": "f686b28d-c0ac-4ef4-bf52-9bf6bed1a431",
+        "id": "af2a1644-e8d8-484d-aecc-3f272e1b37db",
         "name": "Merge CV",
         "type": "n8n-nodes-base.merge",
         "typeVersion": 3.2,
         "position": [
-          4848,
-          4144
+          8144,
+          7104
         ]
       },
       {
         "parameters": {},
-        "id": "dc9d433c-45da-44b8-870c-3d9265b3522d",
+        "id": "afcbedf7-50bf-4357-ad6f-2e501f061a72",
         "name": "Merge photo",
         "type": "n8n-nodes-base.merge",
         "typeVersion": 3.2,
         "position": [
-          4848,
-          4576
+          8144,
+          7536
         ]
       },
       {
@@ -362,26 +362,26 @@
           "numberInputs": 3,
           "options": {}
         },
-        "id": "6d18a9d4-82f2-469e-b127-dcaf35da2898",
+        "id": "097b6f09-274d-43fb-8423-268151bb6130",
         "name": "Merge all",
         "type": "n8n-nodes-base.merge",
         "typeVersion": 3.2,
         "position": [
-          5088,
-          4352
+          8384,
+          7312
         ]
       },
       {
         "parameters": {
           "jsCode": "/* ===== SETTINGS — check these two before the first run ===== */\nconst SF_INSTANCE = 'https://scionetwork2021.my.salesforce.com'; // your My Domain (sandbox differs!)\nconst SF_API      = 'v59.0';                                     // see GET /services/data/\nconst AREA_OF_WORK_IS_MULTIPICKLIST = true;  // Area_of_Work__c is now a multi-select picklist\n/* ========================================================== */\n\n// Form country names that differ from the Salesforce picklist values\nconst COUNTRY_ALIASES = {\n  'Brunei': 'Brunei Darussalam',\n  'Turkey': 'Türkiye',\n  'Congo (Republic of the)': 'Congo',\n  'Congo (Democratic Republic of the)': 'Democratic Republic of the Congo',\n};\nconst sfCountry = (c) => COUNTRY_ALIASES[c] || c;\n\nconst j = $input.first().json;\nconst networkMember    = j.networkMember    || {};  // Form 1 answers\nconst consultantRoster = j.consultantRoster || {};  // Form 2 answers, {} if the member declined\n\n// Salesforce multi-select picklists are SEMICOLON separated\nconst multi = (arr) => (arr || []).map(sfCountry).join(';');\n\n// Languages: Native -> Mother Tongue, everything else -> Other Languages\nconst langs = (consultantRoster.languages || []).map((l) => ({\n  name: l.language === 'Other' ? (l.languageOther || '') : l.language,\n  level: l.level || '',\n}));\nconst motherTongue = langs.filter((l) => l.level === 'Native').map((l) => l.name).join(', ');\nconst otherLangs = langs.filter((l) => l.level !== 'Native').map((l) => `${l.name} (${l.level})`).join('; ');\n\n// CONCAT 1 — country experience: \"Germany-4, USA-4\"\nconst countryExperience = (consultantRoster.countryExperience || [])\n  .filter((c) => c.country)\n  .map((c) => `${sfCountry(c.country)}-${c.duration || ''}`)\n  .join(', ');\n\n// CONCAT 2 — mobile: the form already sends code + number as one string (\"+254 712 345 678\")\nconst mobile = networkMember.mobile || '';\n\nconst refs = consultantRoster.references || [];\nconst rate = consultantRoster.dailyRate || {};\n\nconst contact = {\n  // --- standard fields ---\n  LastName:  networkMember.lastName,\n  FirstName: networkMember.firstName,\n  Email:     networkMember.email,\n  MobilePhone: mobile,\n\n  // --- Form 1 ---\n  Country_of_Residence__c: networkMember.country,\n  Short_Bio__c: networkMember.bio,\n  LinkedIn_Link__c: networkMember.linkedin,\n  Previous_Organisation__c: (networkMember.organisations || []).join('\\n'),\n  Countries_Know_well__c: multi(networkMember.countriesOfExperience),\n  Area_of_Work__c: AREA_OF_WORK_IS_MULTIPICKLIST\n      ? multi(networkMember.areasOfWork)\n      : (networkMember.areasOfWork || [])[0],\n  Area_of_Work_Other__c: networkMember.areasOfWorkOther,\n  Current_Organisation__c: networkMember.workSituationOrganisation,\n  Other_Employment__c: networkMember.workSituationOther,\n  Join_Scio_Consultant_Roster__c: networkMember.consultantRosterChoice,\n  Consent_To_Joining_Scio__c: !!(networkMember.consent || {}).joinNetworkAndProcessData,\n  Scio_Website_Name_and_Profile_Consent__c: !!(networkMember.consent || {}).scioWebsite,\n  LinkedIn_and_Professional_Communications__c: !!(networkMember.consent || {}).linkedinAndProfessionalCommunications,\n  Profile_Picture_Consent__c: !!(networkMember.consent || {}).profilePicture,\n  Current_Employment__c: networkMember.workSituation,\n\n  // --- Form 2 (Consultant Roster) ---\n  Work_Through_Scio__c: consultantRoster.availability,\n  Highest_Qualification__c: consultantRoster.qualification,\n  Highest_Qualification_Other__c: consultantRoster.qualificationOther,\n  Assignment_Types__c: multi(consultantRoster.assignmentLength),\n  Available_to_Travel__c: consultantRoster.availableToTravel,\n  Roles__c: multi(consultantRoster.roles),\n  Core_Field__c: consultantRoster.coreField,\n  Core_Field_Other__c: consultantRoster.coreFieldOther,\n  Experience_in_Core_Field__c: consultantRoster.yearsOfExperience,\n  Countries_With_Experience__c: countryExperience,\n  Mother_Tongue__c: motherTongue,\n  OtherLanguages__c: otherLangs,\n  Proudest_Assigment__c: consultantRoster.exampleAssignments,\n  Daily_Rate_Range_in_EUR__c: (rate.min && rate.max) ? `${rate.min}-${rate.max} EUR` : '',\n  Roster_Information_above_is_accurate__c: !!consultantRoster.accuracyConfirmed,\n  Roster_Information_Access_by_Scio__c: !!consultantRoster.privacyConfirmed,\n\n  // --- references (3 slots) ---\n  Vouch_Name_1__c: (refs[0] || {}).name, Vouch_Role_1__c: (refs[0] || {}).role, Vouch_Email_1__c: (refs[0] || {}).email,\n  Vouch_Name_2__c: (refs[1] || {}).name, Vouch_Role_2__c: (refs[1] || {}).role, Vouch_Email_2__c: (refs[1] || {}).email,\n  Vouch_Name_3__c: (refs[2] || {}).name, Vouch_Role_3__c: (refs[2] || {}).role, Vouch_Email_3__c: (refs[2] || {}).email,\n\n  // --- files ---\n  CV_Link__c: j.CV_Raw_Link,\n  Photo_Link__c: j.photo_raw,\n  Full_CV_Attached__c: !!j.CV_Raw_Link,\n  High_res_Photo_Attached__c: !!j.photo_raw,\n};\n\n// Drop empty values so an update never blanks an existing field\nfor (const k of Object.keys(contact)) {\n  const v = contact[k];\n  if (v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)) delete contact[k];\n}\n// Conditional fields must be CLEARED when they no longer apply, or an update leaves\n// stale values contradicting the new answer (e.g. the member switches from\n// \"Working at an organisation\" to \"Other\" and the old organisation name survives).\n// Everything else stays omitted so a member-only resubmission can't wipe roster data.\nconst hasRoster = !!j.consultantRoster;\nconst CLEAR_WHEN_UNUSED = {\n  Current_Organisation__c: true,        // Form 1 Q8, always answered\n  Other_Employment__c: true,            // Form 1 Q8, always answered\n  Area_of_Work_Other__c: true,          // Form 1 Q9, always answered\n  Highest_Qualification_Other__c: hasRoster,  // Form 2 only\n  Core_Field_Other__c: hasRoster,             // Form 2 only\n};\nfor (const [field, applies] of Object.entries(CLEAR_WHEN_UNUSED)) {\n  if (applies && contact[field] === undefined) contact[field] = '';\n}\n\nif (!contact.LastName) {\n  throw new Error('No last name on the incoming item — the form answers did not reach this node. '\n    + 'Keys received: ' + Object.keys(j).join(', '));\n}\n\n// One timestamp per submission, shared by both Google Sheet nodes so the AI\n// fields land on the row that this submission created.\nconst submittedAt  = new Date().toISOString();\nconst submissionId = `${networkMember.email || 'unknown'}|${submittedAt}`;\n\nconst email = (networkMember.email || '').replace(/'/g, \"\\\\'\");\nconst soql = `SELECT Id FROM Contact WHERE Email = '${email}' LIMIT 1`;\n\nreturn [{\n  json: {\n    contact,\n    // raw answers kept for the Google Sheet + AI Agent branches\n    member: networkMember,\n    roster: consultantRoster,\n    CV_Raw_Link: j.CV_Raw_Link || '',\n    photo_raw: j.photo_raw || '',\n    submissionId,\n    submittedAt,\n    sfQueryUrl:     `${SF_INSTANCE}/services/data/${SF_API}/query?q=${encodeURIComponent(soql)}`,\n    sfCreateUrl:    `${SF_INSTANCE}/services/data/${SF_API}/sobjects/Contact`,\n    sfUpdateUrlBase:`${SF_INSTANCE}/services/data/${SF_API}/sobjects/Contact/`,\n  },\n}];\n"
         },
-        "id": "c7ac8310-d3b2-4655-ad0e-b6b2fadb6003",
+        "id": "6c333558-a466-4e5f-971b-b993f2c6f20e",
         "name": "Build Salesforce payload",
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          5328,
-          4352
+          8624,
+          7312
         ]
       },
       {
@@ -393,10 +393,10 @@
         "type": "n8n-nodes-base.extractFromFile",
         "typeVersion": 1.1,
         "position": [
-          4608,
-          3712
+          7904,
+          6672
         ],
-        "id": "70a6696a-234a-48f8-9d9e-c01f1de52754",
+        "id": "7f6c53c9-0e48-4ceb-8f7a-2e2729fc6cde",
         "name": "Extract from File"
       },
       {
@@ -506,10 +506,10 @@
         "type": "n8n-nodes-base.set",
         "typeVersion": 3.4,
         "position": [
-          5808,
-          3712
+          9104,
+          6672
         ],
-        "id": "d6eef543-4ee7-40f5-b429-e5d9ef6ebdc4",
+        "id": "bc60936b-1a94-49e0-85bd-47d2a1643d33",
         "name": "Edit Fields2"
       },
       {
@@ -524,10 +524,10 @@
         "type": "@n8n/n8n-nodes-langchain.agent",
         "typeVersion": 3,
         "position": [
-          6048,
-          3712
+          9344,
+          6672
         ],
-        "id": "b7806f99-4d57-4974-b499-874bf1ca2dd7",
+        "id": "21cd8dd5-2e31-450c-be45-32112567289f",
         "name": "AI Agent"
       },
       {
@@ -543,10 +543,10 @@
         "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
         "typeVersion": 1.3,
         "position": [
-          6016,
-          3904
+          9312,
+          6864
         ],
-        "id": "c9317c83-771b-4dfb-8cbe-85d8f4b9f5ec",
+        "id": "a69b6776-7b6e-495a-9d5a-0135d4207834",
         "name": "OpenAI Chat Model",
         "credentials": {
           "openAiApi": {
@@ -562,10 +562,10 @@
         "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
         "typeVersion": 1.3,
         "position": [
-          6160,
-          3904
+          9456,
+          6864
         ],
-        "id": "8802daf4-a255-4030-a60b-91c333256ecf",
+        "id": "3775db97-adf3-4a6f-8bb3-a2f4b1c06416",
         "name": "Structured Output Parser"
       },
       {
@@ -598,10 +598,10 @@
         "type": "n8n-nodes-base.set",
         "typeVersion": 3.4,
         "position": [
-          6368,
-          3712
+          9664,
+          6672
         ],
-        "id": "0e5d1e9f-9a32-4ee4-95ae-02450ac17137",
+        "id": "ddeb9a03-14da-4b61-879b-42a008750701",
         "name": "Edit Fields3"
       },
       {
@@ -613,10 +613,10 @@
         "type": "n8n-nodes-base.merge",
         "typeVersion": 3.2,
         "position": [
-          6608,
-          3840
+          9904,
+          6800
         ],
-        "id": "0818da2c-d2a1-4f26-841a-afe0a7f74d83",
+        "id": "9418418a-ece1-4c64-98b0-0124c96db1b2",
         "name": "Merge2"
       },
       {
@@ -1237,10 +1237,10 @@
         "type": "n8n-nodes-base.googleSheets",
         "typeVersion": 4.7,
         "position": [
-          6848,
-          3840
+          10144,
+          6800
         ],
-        "id": "d9fb38bd-835a-4a52-a69e-23d7ceb0220b",
+        "id": "9db45c29-dc33-492b-949c-87f89e8ec926",
         "name": "Intake_Google_Sheet1",
         "credentials": {
           "googleSheetsOAuth2Api": {
@@ -1315,7 +1315,7 @@
               "Vouch 3 Role": "={{ $json.contact.Vouch_Role_3__c }}",
               "Vouch 3 Email": "={{ $json.contact.Vouch_Email_3__c }}",
               "Nationality": "={{ $json.contact.Mother_Tongue__c }}",
-              "Maximum Daily Rate (incl. Taxes)\r\n\n": "={{ $json.roster.dailyRate.max }}",
+              "Maximum Daily Rate (incl. Taxes)\r\n\n": "=={{ $json.roster.dailyRate ? $json.roster.dailyRate.max : '' }}",
               "Submission ID\r\n": "={{ $json.submissionId }}"
             },
             "matchingColumns": [],
@@ -1890,10 +1890,10 @@
         "type": "n8n-nodes-base.googleSheets",
         "typeVersion": 4.7,
         "position": [
-          5568,
-          4736
+          8864,
+          7696
         ],
-        "id": "bbbe0f87-7313-43a9-a61b-20de56690681",
+        "id": "e136b821-32fe-43af-91ff-4efc170b173c",
         "name": "Intake_Google_Sheet",
         "credentials": {
           "googleSheetsOAuth2Api": {
@@ -1913,13 +1913,13 @@
             }
           }
         },
-        "id": "56872eb2-b9ed-4316-8bfd-36bbb3ea2805",
+        "id": "9f34e401-9a4d-4fc4-b9d8-6a6014581dae",
         "name": "SF: find Contact by email",
         "type": "n8n-nodes-base.httpRequest",
         "typeVersion": 4.2,
         "position": [
-          5568,
-          4352
+          8864,
+          7312
         ],
         "alwaysOutputData": true,
         "credentials": {
@@ -1954,13 +1954,13 @@
           "looseTypeValidation": true,
           "options": {}
         },
-        "id": "13ac7931-ddc8-4baa-b0b9-754ee4e41973",
+        "id": "ebc3953d-30a5-411d-ae67-39f9120c5718",
         "name": "Contact exists?",
         "type": "n8n-nodes-base.if",
         "typeVersion": 2.2,
         "position": [
-          5808,
-          4352
+          9104,
+          7312
         ]
       },
       {
@@ -1974,13 +1974,13 @@
           "jsonBody": "={{ JSON.stringify($('Build Salesforce payload').item.json.contact) }}",
           "options": {}
         },
-        "id": "0f110dcd-0e0c-429d-a06d-267f6a156615",
+        "id": "b1509be2-5ee7-4ad9-87fc-6f0f40dc3732",
         "name": "SF: update Contact",
         "type": "n8n-nodes-base.httpRequest",
         "typeVersion": 4.2,
         "position": [
-          6048,
-          4240
+          9344,
+          7200
         ],
         "credentials": {
           "salesforceOAuth2Api": {
@@ -2000,13 +2000,13 @@
           "jsonBody": "={{ JSON.stringify($('Build Salesforce payload').item.json.contact) }}",
           "options": {}
         },
-        "id": "10eccd1d-30c6-4fb4-8e52-e54e0a9b7e37",
+        "id": "d964aa17-87b5-4d25-9027-bfb28c3c93b3",
         "name": "SF: create Contact",
         "type": "n8n-nodes-base.httpRequest",
         "typeVersion": 4.2,
         "position": [
-          6048,
-          4480
+          9344,
+          7440
         ],
         "credentials": {
           "salesforceOAuth2Api": {
@@ -2019,13 +2019,13 @@
         "parameters": {
           "jsCode": "// The submission as it stood before the Drive uploads.\n// Binary is dropped here: the CV and headshot are already on Drive, and\n// carrying them further multiplies memory use across every later node.\nreturn $input.all().map((item) => ({ json: item.json }));\n"
         },
-        "id": "44ea1543-2617-4b9f-adee-e0e5a909402c",
+        "id": "546393a9-b40b-4fea-aee9-b575b4c9ffe0",
         "name": "Form data (no binary)",
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          4608,
-          4336
+          7904,
+          7296
         ]
       },
       {
@@ -2037,10 +2037,10 @@
         "type": "n8n-nodes-base.merge",
         "typeVersion": 3.2,
         "position": [
-          5568,
-          3712
+          8864,
+          6672
         ],
-        "id": "a305ab9e-0816-4a59-9d7a-16fea1b7d4c1",
+        "id": "a1a2ca59-a27a-44c0-94bf-9ccc0c1fc67a",
         "name": "Merge"
       },
       {
@@ -2068,26 +2068,26 @@
           "looseTypeValidation": true,
           "options": {}
         },
-        "id": "c0d08f1a-18a7-4bc5-9167-7de6dfb27903",
+        "id": "729541ba-fd34-4f23-8196-2cec2b09fdd1",
         "name": "New member?",
         "type": "n8n-nodes-base.if",
         "typeVersion": 2.2,
         "position": [
-          5568,
-          4992
+          8864,
+          7952
         ]
       },
       {
         "parameters": {
           "jsCode": "// Alert for admin whenever a NEW member signs up.\n// Reads the same item the Salesforce payload was built from.\nconst j = $input.first().json;\nconst m = j.member  || {};\nconst r = j.roster  || {};\nconst c = j.contact || {};\n\nconst name = [m.firstName, m.lastName].filter(Boolean).join(' ') || '(no name given)';\nconst onRoster = Object.keys(r).length > 0;\nconst dash = (v) => (v === undefined || v === null || v === '') ? '-' : v;\n\nconst lines = [\n  'A new member has signed up to the Scio Network.',\n  '',\n  `Name      : ${name}`,\n  `Email     : ${dash(m.email)}`,\n  `Mobile    : ${dash(m.mobile)}`,\n  `Country   : ${dash(m.country)}`,\n  `Works as  : ${dash(m.workSituation)}`,\n  `Areas     : ${dash(c.Area_of_Work__c)}`,\n  '',\n];\n\nif (onRoster) {\n  lines.push('CONSULTANT ROSTER: YES - they have joined the roster.');\n  lines.push('');\n  lines.push(`  Availability : ${dash(r.availability)}`);\n  lines.push(`  Core field   : ${dash(r.coreField)}`);\n  lines.push(`  Experience   : ${dash(r.yearsOfExperience)}`);\n  lines.push(`  Daily rate   : ${dash(c.Daily_Rate_Range_in_EUR__c)}`);\n  lines.push(`  Will travel  : ${dash(r.availableToTravel)}`);\n} else {\n  lines.push('CONSULTANT ROSTER: No - Network Member only.');\n  lines.push('');\n  lines.push(`  Their answer : ${dash(m.consultantRosterChoice)}`);\n}\n\nlines.push('');\nlines.push(`CV        : ${j.CV_Raw_Link || 'not provided'}`);\nlines.push(`Photo     : ${j.photo_raw   || 'not provided'}`);\nlines.push(`Submitted : ${dash(j.submittedAt)}`);\n\nconst subject = onRoster\n  ? `New Scio member + Consultant Roster: ${name}`\n  : `New Scio member: ${name}`;\n\nreturn [{ json: { subject, body: lines.join('\\n') } }];"
         },
-        "id": "2dcec077-f59a-48f7-bab6-0e6cc118c0b5",
+        "id": "ffe12c2d-c07f-4da9-8500-509c196b470a",
         "name": "Build signup alert",
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          5808,
-          4992
+          9104,
+          7952
         ]
       },
       {
@@ -2100,19 +2100,84 @@
             "appendAttribution": false
           }
         },
-        "id": "5781d333-25f7-4ebf-ae6e-bee6bb2643ae",
+        "id": "95bdea28-99e5-476b-8ebf-c75a6787ed6e",
         "name": "Email: new member",
         "type": "n8n-nodes-base.gmail",
         "typeVersion": 2.1,
         "position": [
-          6048,
-          4992
+          9344,
+          7952
         ],
         "webhookId": "0c3ff35a-ca9a-4f95-a7ec-8d2cac20008e",
         "credentials": {
           "gmailOAuth2": {
             "id": "fD8VmggKPtaXNY04",
             "name": "Ai (gemini account)"
+          }
+        },
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "1KsdLJ4UnCuNSJshdaJeAXRTif6hR7Ed1WiSeYa0ip-k",
+            "mode": "id"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Payload Log",
+            "mode": "name"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Submission ID": "={{ $json.submissionId }}",
+              "Raw Payload": "={{ JSON.stringify($json) }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Submission ID",
+                "displayName": "Submission ID",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "Raw Payload",
+                "displayName": "Raw Payload",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {
+            "cellFormat": "RAW"
+          }
+        },
+        "id": "09b1bda8-4bb7-44a5-a48b-5d1d3dcc42a2",
+        "name": "Log payload",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          8880,
+          6272
+        ],
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "aEc5lPRiYjsh4sIp",
+            "name": "Google Sheets account"
           }
         },
         "onError": "continueRegularOutput"
@@ -2318,6 +2383,11 @@
         "main": [
           [
             {
+              "node": "Log payload",
+              "type": "main",
+              "index": 0
+            },
+            {
               "node": "SF: find Contact by email",
               "type": "main",
               "index": 0
@@ -2500,7 +2570,7 @@
     "name": null,
     "description": null
   },
-  "activeVersionId": "a07670b6-28cf-4500-99ef-e0a5c4542925",
+  "activeVersionId": "df27dbd6-e283-415e-8e21-06ac325b768d",
   "connections": {
     "Merge1": {
       "main": [
@@ -2700,6 +2770,11 @@
     "Build Salesforce payload": {
       "main": [
         [
+          {
+            "node": "Log payload",
+            "type": "main",
+            "index": 0
+          },
           {
             "node": "SF: find Contact by email",
             "type": "main",
@@ -2911,13 +2986,13 @@
           "allowedOrigins": "*"
         }
       },
-      "id": "d3aab669-6392-48ef-a43d-b57d7bba9fea",
+      "id": "9a3e1563-9208-44d4-ac6f-5e4ab74d91b7",
       "name": "Onboarding form1",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        3104,
-        4464
+        6400,
+        7424
       ],
       "webhookId": "542dfdfc-5b3e-4365-b4e0-86a492c26299"
     },
@@ -2936,26 +3011,26 @@
           }
         }
       },
-      "id": "eb345db0-2eeb-4925-b310-afc3f94c6fae",
+      "id": "e3fb847e-698b-420a-8a46-59ce8dd85e89",
       "name": "Respond with HTML page1",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        3552,
-        4032
+        6848,
+        6992
       ]
     },
     {
       "parameters": {
         "jsCode": "// Turns the multipart submission into one clean, structured item.\n// Answers arrive as a JSON string in the \"payload\" form field;\n// uploaded files arrive as binary properties \"Profile_Picture\" (JPG/PNG, optional)\n// and \"Upload_your_CV\" (PDF, only when the Consultant Roster form was completed).\nconst item = $input.first();\nconst body = item.json.body || {};\n\nlet answers;\ntry {\n  answers = JSON.parse(body.payload || '{}');\n} catch (e) {\n  throw new Error('Could not parse the \"payload\" field as JSON: ' + e.message);\n}\n\nconst binary = item.binary || {};\nconst files = {};\nfor (const key of Object.keys(binary)) {\n  files[key] = {\n    fileName: binary[key].fileName,\n    mimeType: binary[key].mimeType,\n    fileSize: binary[key].fileSize,\n    binaryProperty: key,\n  };\n}\n\nconst member = answers.networkMember || {};\n\nreturn [{\n  json: {\n    receivedAt: new Date().toISOString(),\n    // Flat convenience fields used by the Google Drive nodes\n    'First Name': member.firstName || '',\n    'Last Name': member.lastName || '',\n    'Email': member.email || '',\n    hasCV: Object.prototype.hasOwnProperty.call(binary, 'Upload_your_CV'),\n    hasProfilePicture: Object.prototype.hasOwnProperty.call(binary, 'Profile_Picture'),\n    ...answers,\n    files,\n  },\n  binary,\n}];\n"
       },
-      "id": "d7c7b101-e2f6-494a-941c-c80c120e4b5b",
+      "id": "60341300-edbf-4f20-9492-6d577400b69b",
       "name": "Normalise submission1",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3488,
-        4528
+        6784,
+        7488
       ]
     },
     {
@@ -2973,13 +3048,13 @@
           }
         }
       },
-      "id": "00535fdb-cc64-49fc-b610-77ee2db00d70",
+      "id": "38cdbcad-3783-4099-92c7-0e42f62210fb",
       "name": "Respond OK1",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        3728,
-        4336
+        7024,
+        7296
       ]
     },
     {
@@ -3007,13 +3082,13 @@
         },
         "options": {}
       },
-      "id": "82bb6ac2-c497-468e-8e98-34757da0b866",
+      "id": "2311dd76-dd44-4cff-bc4f-c94712ac769a",
       "name": "Has CV?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4128,
-        4144
+        7424,
+        7104
       ]
     },
     {
@@ -3039,10 +3114,10 @@
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        4368,
-        4064
+        7664,
+        7024
       ],
-      "id": "f17a4852-e3cd-4aaf-a063-cc988f9ff481",
+      "id": "493100b1-bc28-429c-9b05-7877aa1df723",
       "name": "Upload_CV",
       "credentials": {
         "googleDriveOAuth2Api": {
@@ -3068,10 +3143,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        4608,
-        4064
+        7904,
+        7024
       ],
-      "id": "67963593-be15-4165-9346-bbd3fed9a48f",
+      "id": "08a3235b-1dd1-4a18-b622-0e9490af74a2",
       "name": "Edit Fields"
     },
     {
@@ -3099,13 +3174,13 @@
         },
         "options": {}
       },
-      "id": "2f0b014f-0146-4fb3-908e-6f7f67619253",
+      "id": "4787000c-7b2b-411e-95c2-38e18cfb31a0",
       "name": "Has headshot?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4128,
-        4576
+        7424,
+        7536
       ]
     },
     {
@@ -3131,10 +3206,10 @@
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        4368,
-        4496
+        7664,
+        7456
       ],
-      "id": "b6c8e4ea-46fd-4d58-9381-6d2d674c7dc9",
+      "id": "70cd8e3f-5252-4395-8c59-ec3ea92690e3",
       "name": "Upload_Image",
       "alwaysOutputData": true,
       "credentials": {
@@ -3162,10 +3237,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        4608,
-        4496
+        7904,
+        7456
       ],
-      "id": "2b8668bb-99d2-4d98-aa3c-4bc40c8dd3fd",
+      "id": "fd01c73f-430d-4c3d-bda4-813fe36e7a99",
       "name": "Edit Fields5"
     },
     {
@@ -3182,13 +3257,13 @@
         },
         "options": {}
       },
-      "id": "c34d0676-ffd8-405b-9e76-196093b2c7af",
+      "id": "4bbd8ccf-0a53-43fa-a9a9-0c8ca7ab35bf",
       "name": "No CV",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        4368,
-        4240
+        7664,
+        7200
       ]
     },
     {
@@ -3205,35 +3280,35 @@
         },
         "options": {}
       },
-      "id": "3a400b00-6965-4914-8be9-414753e0631f",
+      "id": "f781fdc8-bec3-4847-802c-10630d18e2aa",
       "name": "No headshot",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        4368,
-        4672
+        7664,
+        7632
       ]
     },
     {
       "parameters": {},
-      "id": "f686b28d-c0ac-4ef4-bf52-9bf6bed1a431",
+      "id": "af2a1644-e8d8-484d-aecc-3f272e1b37db",
       "name": "Merge CV",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        4848,
-        4144
+        8144,
+        7104
       ]
     },
     {
       "parameters": {},
-      "id": "dc9d433c-45da-44b8-870c-3d9265b3522d",
+      "id": "afcbedf7-50bf-4357-ad6f-2e501f061a72",
       "name": "Merge photo",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        4848,
-        4576
+        8144,
+        7536
       ]
     },
     {
@@ -3243,26 +3318,26 @@
         "numberInputs": 3,
         "options": {}
       },
-      "id": "6d18a9d4-82f2-469e-b127-dcaf35da2898",
+      "id": "097b6f09-274d-43fb-8423-268151bb6130",
       "name": "Merge all",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        5088,
-        4352
+        8384,
+        7312
       ]
     },
     {
       "parameters": {
         "jsCode": "/* ===== SETTINGS — check these two before the first run ===== */\nconst SF_INSTANCE = 'https://scionetwork2021.my.salesforce.com'; // your My Domain (sandbox differs!)\nconst SF_API      = 'v59.0';                                     // see GET /services/data/\nconst AREA_OF_WORK_IS_MULTIPICKLIST = true;  // Area_of_Work__c is now a multi-select picklist\n/* ========================================================== */\n\n// Form country names that differ from the Salesforce picklist values\nconst COUNTRY_ALIASES = {\n  'Brunei': 'Brunei Darussalam',\n  'Turkey': 'Türkiye',\n  'Congo (Republic of the)': 'Congo',\n  'Congo (Democratic Republic of the)': 'Democratic Republic of the Congo',\n};\nconst sfCountry = (c) => COUNTRY_ALIASES[c] || c;\n\nconst j = $input.first().json;\nconst networkMember    = j.networkMember    || {};  // Form 1 answers\nconst consultantRoster = j.consultantRoster || {};  // Form 2 answers, {} if the member declined\n\n// Salesforce multi-select picklists are SEMICOLON separated\nconst multi = (arr) => (arr || []).map(sfCountry).join(';');\n\n// Languages: Native -> Mother Tongue, everything else -> Other Languages\nconst langs = (consultantRoster.languages || []).map((l) => ({\n  name: l.language === 'Other' ? (l.languageOther || '') : l.language,\n  level: l.level || '',\n}));\nconst motherTongue = langs.filter((l) => l.level === 'Native').map((l) => l.name).join(', ');\nconst otherLangs = langs.filter((l) => l.level !== 'Native').map((l) => `${l.name} (${l.level})`).join('; ');\n\n// CONCAT 1 — country experience: \"Germany-4, USA-4\"\nconst countryExperience = (consultantRoster.countryExperience || [])\n  .filter((c) => c.country)\n  .map((c) => `${sfCountry(c.country)}-${c.duration || ''}`)\n  .join(', ');\n\n// CONCAT 2 — mobile: the form already sends code + number as one string (\"+254 712 345 678\")\nconst mobile = networkMember.mobile || '';\n\nconst refs = consultantRoster.references || [];\nconst rate = consultantRoster.dailyRate || {};\n\nconst contact = {\n  // --- standard fields ---\n  LastName:  networkMember.lastName,\n  FirstName: networkMember.firstName,\n  Email:     networkMember.email,\n  MobilePhone: mobile,\n\n  // --- Form 1 ---\n  Country_of_Residence__c: networkMember.country,\n  Short_Bio__c: networkMember.bio,\n  LinkedIn_Link__c: networkMember.linkedin,\n  Previous_Organisation__c: (networkMember.organisations || []).join('\\n'),\n  Countries_Know_well__c: multi(networkMember.countriesOfExperience),\n  Area_of_Work__c: AREA_OF_WORK_IS_MULTIPICKLIST\n      ? multi(networkMember.areasOfWork)\n      : (networkMember.areasOfWork || [])[0],\n  Area_of_Work_Other__c: networkMember.areasOfWorkOther,\n  Current_Organisation__c: networkMember.workSituationOrganisation,\n  Other_Employment__c: networkMember.workSituationOther,\n  Join_Scio_Consultant_Roster__c: networkMember.consultantRosterChoice,\n  Consent_To_Joining_Scio__c: !!(networkMember.consent || {}).joinNetworkAndProcessData,\n  Scio_Website_Name_and_Profile_Consent__c: !!(networkMember.consent || {}).scioWebsite,\n  LinkedIn_and_Professional_Communications__c: !!(networkMember.consent || {}).linkedinAndProfessionalCommunications,\n  Profile_Picture_Consent__c: !!(networkMember.consent || {}).profilePicture,\n  Current_Employment__c: networkMember.workSituation,\n\n  // --- Form 2 (Consultant Roster) ---\n  Work_Through_Scio__c: consultantRoster.availability,\n  Highest_Qualification__c: consultantRoster.qualification,\n  Highest_Qualification_Other__c: consultantRoster.qualificationOther,\n  Assignment_Types__c: multi(consultantRoster.assignmentLength),\n  Available_to_Travel__c: consultantRoster.availableToTravel,\n  Roles__c: multi(consultantRoster.roles),\n  Core_Field__c: consultantRoster.coreField,\n  Core_Field_Other__c: consultantRoster.coreFieldOther,\n  Experience_in_Core_Field__c: consultantRoster.yearsOfExperience,\n  Countries_With_Experience__c: countryExperience,\n  Mother_Tongue__c: motherTongue,\n  OtherLanguages__c: otherLangs,\n  Proudest_Assigment__c: consultantRoster.exampleAssignments,\n  Daily_Rate_Range_in_EUR__c: (rate.min && rate.max) ? `${rate.min}-${rate.max} EUR` : '',\n  Roster_Information_above_is_accurate__c: !!consultantRoster.accuracyConfirmed,\n  Roster_Information_Access_by_Scio__c: !!consultantRoster.privacyConfirmed,\n\n  // --- references (3 slots) ---\n  Vouch_Name_1__c: (refs[0] || {}).name, Vouch_Role_1__c: (refs[0] || {}).role, Vouch_Email_1__c: (refs[0] || {}).email,\n  Vouch_Name_2__c: (refs[1] || {}).name, Vouch_Role_2__c: (refs[1] || {}).role, Vouch_Email_2__c: (refs[1] || {}).email,\n  Vouch_Name_3__c: (refs[2] || {}).name, Vouch_Role_3__c: (refs[2] || {}).role, Vouch_Email_3__c: (refs[2] || {}).email,\n\n  // --- files ---\n  CV_Link__c: j.CV_Raw_Link,\n  Photo_Link__c: j.photo_raw,\n  Full_CV_Attached__c: !!j.CV_Raw_Link,\n  High_res_Photo_Attached__c: !!j.photo_raw,\n};\n\n// Drop empty values so an update never blanks an existing field\nfor (const k of Object.keys(contact)) {\n  const v = contact[k];\n  if (v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)) delete contact[k];\n}\n// Conditional fields must be CLEARED when they no longer apply, or an update leaves\n// stale values contradicting the new answer (e.g. the member switches from\n// \"Working at an organisation\" to \"Other\" and the old organisation name survives).\n// Everything else stays omitted so a member-only resubmission can't wipe roster data.\nconst hasRoster = !!j.consultantRoster;\nconst CLEAR_WHEN_UNUSED = {\n  Current_Organisation__c: true,        // Form 1 Q8, always answered\n  Other_Employment__c: true,            // Form 1 Q8, always answered\n  Area_of_Work_Other__c: true,          // Form 1 Q9, always answered\n  Highest_Qualification_Other__c: hasRoster,  // Form 2 only\n  Core_Field_Other__c: hasRoster,             // Form 2 only\n};\nfor (const [field, applies] of Object.entries(CLEAR_WHEN_UNUSED)) {\n  if (applies && contact[field] === undefined) contact[field] = '';\n}\n\nif (!contact.LastName) {\n  throw new Error('No last name on the incoming item — the form answers did not reach this node. '\n    + 'Keys received: ' + Object.keys(j).join(', '));\n}\n\n// One timestamp per submission, shared by both Google Sheet nodes so the AI\n// fields land on the row that this submission created.\nconst submittedAt  = new Date().toISOString();\nconst submissionId = `${networkMember.email || 'unknown'}|${submittedAt}`;\n\nconst email = (networkMember.email || '').replace(/'/g, \"\\\\'\");\nconst soql = `SELECT Id FROM Contact WHERE Email = '${email}' LIMIT 1`;\n\nreturn [{\n  json: {\n    contact,\n    // raw answers kept for the Google Sheet + AI Agent branches\n    member: networkMember,\n    roster: consultantRoster,\n    CV_Raw_Link: j.CV_Raw_Link || '',\n    photo_raw: j.photo_raw || '',\n    submissionId,\n    submittedAt,\n    sfQueryUrl:     `${SF_INSTANCE}/services/data/${SF_API}/query?q=${encodeURIComponent(soql)}`,\n    sfCreateUrl:    `${SF_INSTANCE}/services/data/${SF_API}/sobjects/Contact`,\n    sfUpdateUrlBase:`${SF_INSTANCE}/services/data/${SF_API}/sobjects/Contact/`,\n  },\n}];\n"
       },
-      "id": "c7ac8310-d3b2-4655-ad0e-b6b2fadb6003",
+      "id": "6c333558-a466-4e5f-971b-b993f2c6f20e",
       "name": "Build Salesforce payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5328,
-        4352
+        8624,
+        7312
       ]
     },
     {
@@ -3274,10 +3349,10 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1.1,
       "position": [
-        4608,
-        3712
+        7904,
+        6672
       ],
-      "id": "70a6696a-234a-48f8-9d9e-c01f1de52754",
+      "id": "7f6c53c9-0e48-4ceb-8f7a-2e2729fc6cde",
       "name": "Extract from File"
     },
     {
@@ -3387,10 +3462,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        5808,
-        3712
+        9104,
+        6672
       ],
-      "id": "d6eef543-4ee7-40f5-b429-e5d9ef6ebdc4",
+      "id": "bc60936b-1a94-49e0-85bd-47d2a1643d33",
       "name": "Edit Fields2"
     },
     {
@@ -3405,10 +3480,10 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3,
       "position": [
-        6048,
-        3712
+        9344,
+        6672
       ],
-      "id": "b7806f99-4d57-4974-b499-874bf1ca2dd7",
+      "id": "21cd8dd5-2e31-450c-be45-32112567289f",
       "name": "AI Agent"
     },
     {
@@ -3424,10 +3499,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        6016,
-        3904
+        9312,
+        6864
       ],
-      "id": "c9317c83-771b-4dfb-8cbe-85d8f4b9f5ec",
+      "id": "a69b6776-7b6e-495a-9d5a-0135d4207834",
       "name": "OpenAI Chat Model",
       "credentials": {
         "openAiApi": {
@@ -3443,10 +3518,10 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        6160,
-        3904
+        9456,
+        6864
       ],
-      "id": "8802daf4-a255-4030-a60b-91c333256ecf",
+      "id": "3775db97-adf3-4a6f-8bb3-a2f4b1c06416",
       "name": "Structured Output Parser"
     },
     {
@@ -3479,10 +3554,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        6368,
-        3712
+        9664,
+        6672
       ],
-      "id": "0e5d1e9f-9a32-4ee4-95ae-02450ac17137",
+      "id": "ddeb9a03-14da-4b61-879b-42a008750701",
       "name": "Edit Fields3"
     },
     {
@@ -3494,10 +3569,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        6608,
-        3840
+        9904,
+        6800
       ],
-      "id": "0818da2c-d2a1-4f26-841a-afe0a7f74d83",
+      "id": "9418418a-ece1-4c64-98b0-0124c96db1b2",
       "name": "Merge2"
     },
     {
@@ -4118,10 +4193,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        6848,
-        3840
+        10144,
+        6800
       ],
-      "id": "d9fb38bd-835a-4a52-a69e-23d7ceb0220b",
+      "id": "9db45c29-dc33-492b-949c-87f89e8ec926",
       "name": "Intake_Google_Sheet1",
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -4196,7 +4271,7 @@
             "Vouch 3 Role": "={{ $json.contact.Vouch_Role_3__c }}",
             "Vouch 3 Email": "={{ $json.contact.Vouch_Email_3__c }}",
             "Nationality": "={{ $json.contact.Mother_Tongue__c }}",
-            "Maximum Daily Rate (incl. Taxes)\r\n\n": "={{ $json.roster.dailyRate.max }}",
+            "Maximum Daily Rate (incl. Taxes)\r\n\n": "=={{ $json.roster.dailyRate ? $json.roster.dailyRate.max : '' }}",
             "Submission ID\r\n": "={{ $json.submissionId }}"
           },
           "matchingColumns": [],
@@ -4771,10 +4846,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        5568,
-        4736
+        8864,
+        7696
       ],
-      "id": "bbbe0f87-7313-43a9-a61b-20de56690681",
+      "id": "e136b821-32fe-43af-91ff-4efc170b173c",
       "name": "Intake_Google_Sheet",
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -4794,13 +4869,13 @@
           }
         }
       },
-      "id": "56872eb2-b9ed-4316-8bfd-36bbb3ea2805",
+      "id": "9f34e401-9a4d-4fc4-b9d8-6a6014581dae",
       "name": "SF: find Contact by email",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        5568,
-        4352
+        8864,
+        7312
       ],
       "alwaysOutputData": true,
       "credentials": {
@@ -4835,13 +4910,13 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "13ac7931-ddc8-4baa-b0b9-754ee4e41973",
+      "id": "ebc3953d-30a5-411d-ae67-39f9120c5718",
       "name": "Contact exists?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5808,
-        4352
+        9104,
+        7312
       ]
     },
     {
@@ -4855,13 +4930,13 @@
         "jsonBody": "={{ JSON.stringify($('Build Salesforce payload').item.json.contact) }}",
         "options": {}
       },
-      "id": "0f110dcd-0e0c-429d-a06d-267f6a156615",
+      "id": "b1509be2-5ee7-4ad9-87fc-6f0f40dc3732",
       "name": "SF: update Contact",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        6048,
-        4240
+        9344,
+        7200
       ],
       "credentials": {
         "salesforceOAuth2Api": {
@@ -4881,13 +4956,13 @@
         "jsonBody": "={{ JSON.stringify($('Build Salesforce payload').item.json.contact) }}",
         "options": {}
       },
-      "id": "10eccd1d-30c6-4fb4-8e52-e54e0a9b7e37",
+      "id": "d964aa17-87b5-4d25-9027-bfb28c3c93b3",
       "name": "SF: create Contact",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        6048,
-        4480
+        9344,
+        7440
       ],
       "credentials": {
         "salesforceOAuth2Api": {
@@ -4900,13 +4975,13 @@
       "parameters": {
         "jsCode": "// The submission as it stood before the Drive uploads.\n// Binary is dropped here: the CV and headshot are already on Drive, and\n// carrying them further multiplies memory use across every later node.\nreturn $input.all().map((item) => ({ json: item.json }));\n"
       },
-      "id": "44ea1543-2617-4b9f-adee-e0e5a909402c",
+      "id": "546393a9-b40b-4fea-aee9-b575b4c9ffe0",
       "name": "Form data (no binary)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4608,
-        4336
+        7904,
+        7296
       ]
     },
     {
@@ -4918,10 +4993,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        5568,
-        3712
+        8864,
+        6672
       ],
-      "id": "a305ab9e-0816-4a59-9d7a-16fea1b7d4c1",
+      "id": "a1a2ca59-a27a-44c0-94bf-9ccc0c1fc67a",
       "name": "Merge"
     },
     {
@@ -4949,26 +5024,26 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "c0d08f1a-18a7-4bc5-9167-7de6dfb27903",
+      "id": "729541ba-fd34-4f23-8196-2cec2b09fdd1",
       "name": "New member?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5568,
-        4992
+        8864,
+        7952
       ]
     },
     {
       "parameters": {
         "jsCode": "// Alert for admin whenever a NEW member signs up.\n// Reads the same item the Salesforce payload was built from.\nconst j = $input.first().json;\nconst m = j.member  || {};\nconst r = j.roster  || {};\nconst c = j.contact || {};\n\nconst name = [m.firstName, m.lastName].filter(Boolean).join(' ') || '(no name given)';\nconst onRoster = Object.keys(r).length > 0;\nconst dash = (v) => (v === undefined || v === null || v === '') ? '-' : v;\n\nconst lines = [\n  'A new member has signed up to the Scio Network.',\n  '',\n  `Name      : ${name}`,\n  `Email     : ${dash(m.email)}`,\n  `Mobile    : ${dash(m.mobile)}`,\n  `Country   : ${dash(m.country)}`,\n  `Works as  : ${dash(m.workSituation)}`,\n  `Areas     : ${dash(c.Area_of_Work__c)}`,\n  '',\n];\n\nif (onRoster) {\n  lines.push('CONSULTANT ROSTER: YES - they have joined the roster.');\n  lines.push('');\n  lines.push(`  Availability : ${dash(r.availability)}`);\n  lines.push(`  Core field   : ${dash(r.coreField)}`);\n  lines.push(`  Experience   : ${dash(r.yearsOfExperience)}`);\n  lines.push(`  Daily rate   : ${dash(c.Daily_Rate_Range_in_EUR__c)}`);\n  lines.push(`  Will travel  : ${dash(r.availableToTravel)}`);\n} else {\n  lines.push('CONSULTANT ROSTER: No - Network Member only.');\n  lines.push('');\n  lines.push(`  Their answer : ${dash(m.consultantRosterChoice)}`);\n}\n\nlines.push('');\nlines.push(`CV        : ${j.CV_Raw_Link || 'not provided'}`);\nlines.push(`Photo     : ${j.photo_raw   || 'not provided'}`);\nlines.push(`Submitted : ${dash(j.submittedAt)}`);\n\nconst subject = onRoster\n  ? `New Scio member + Consultant Roster: ${name}`\n  : `New Scio member: ${name}`;\n\nreturn [{ json: { subject, body: lines.join('\\n') } }];"
       },
-      "id": "2dcec077-f59a-48f7-bab6-0e6cc118c0b5",
+      "id": "ffe12c2d-c07f-4da9-8500-509c196b470a",
       "name": "Build signup alert",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5808,
-        4992
+        9104,
+        7952
       ]
     },
     {
@@ -4981,19 +5056,84 @@
           "appendAttribution": false
         }
       },
-      "id": "5781d333-25f7-4ebf-ae6e-bee6bb2643ae",
+      "id": "95bdea28-99e5-476b-8ebf-c75a6787ed6e",
       "name": "Email: new member",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        6048,
-        4992
+        9344,
+        7952
       ],
       "webhookId": "0c3ff35a-ca9a-4f95-a7ec-8d2cac20008e",
       "credentials": {
         "gmailOAuth2": {
           "id": "fD8VmggKPtaXNY04",
           "name": "Ai (gemini account)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1KsdLJ4UnCuNSJshdaJeAXRTif6hR7Ed1WiSeYa0ip-k",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Payload Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Submission ID": "={{ $json.submissionId }}",
+            "Raw Payload": "={{ JSON.stringify($json) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Submission ID",
+              "displayName": "Submission ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Raw Payload",
+              "displayName": "Raw Payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "09b1bda8-4bb7-44a5-a48b-5d1d3dcc42a2",
+      "name": "Log payload",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        8880,
+        6272
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aEc5lPRiYjsh4sIp",
+          "name": "Google Sheets account"
         }
       },
       "onError": "continueRegularOutput"
@@ -5019,6 +5159,6 @@
   "staticData": null,
   "tags": [],
   "triggerCount": 1,
-  "updatedAt": "2026-11-20T17:36:12.278Z",
-  "versionId": "a07670b6-28cf-4500-99ef-e0a5c4542925"
+  "updatedAt": "2026-11-26T07:39:11.931Z",
+  "versionId": "df27dbd6-e283-415e-8e21-06ac325b768d"
 }
