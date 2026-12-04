@@ -99,17 +99,6 @@
         ]
       ]
     },
-    "Run coverage check": {
-      "main": [
-        [
-          {
-            "node": "Donor Config",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Code in JavaScript": {
       "main": [
         [
@@ -303,12 +292,35 @@
       "main": [
         []
       ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Donor Config",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "createdAt": "2026-11-10T07:35:22.750Z",
   "id": "cvIYfhbI2allShp6",
-  "isArchived": false,
-  "meta": null,
+  "isArchived": true,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
   "name": "Portfolio Brain · news coverage check",
   "nodes": [
     {
@@ -493,17 +505,6 @@
       "position": [
         0,
         0
-      ]
-    },
-    {
-      "parameters": {},
-      "id": "28e337c7-3219-497a-9026-b419dc167df0",
-      "name": "Run coverage check",
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [
-        -1440,
-        1472
       ]
     },
     {
@@ -1295,6 +1296,40 @@
       ],
       "id": "2a6ae88c-f334-4ea8-b31c-c593a7c3418c",
       "name": "grants.gov"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1584,
+        672
+      ],
+      "id": "edab4c0b-5187-4461-bce3-ba977b063352",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        960
+      ],
+      "id": "0af1ee27-fadd-4459-b2c8-01455f8c6150",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "MlU51CIejkM7G5Fa",
+          "name": "Supabase account"
+        }
+      }
     }
   ],
   "pinData": {
@@ -39873,7 +39908,10 @@
     ]
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
   "shared": [
     {
@@ -39884,9 +39922,13 @@
       "projectId": "cFPhnNmamSW061Vq"
     }
   ],
-  "staticData": null,
+  "staticData": {
+    "node:Schedule Trigger": {
+      "recurrenceRules": []
+    }
+  },
   "tags": [],
-  "triggerCount": 0,
-  "updatedAt": "2026-11-24T12:19:42.102Z",
-  "versionId": "f478717d-0f0a-4613-8b2e-c4813d9db253"
+  "triggerCount": 1,
+  "updatedAt": "2026-12-03T08:19:31.000Z",
+  "versionId": "7f1d4743-1299-42d0-89b3-ed37f234b434"
 }
