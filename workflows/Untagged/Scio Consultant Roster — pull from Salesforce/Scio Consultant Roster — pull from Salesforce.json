@@ -1,0 +1,478 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Build query": {
+      "main": [
+        [
+          {
+            "node": "SF: query roster contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SF: query roster contacts": {
+      "main": [
+        [
+          {
+            "node": "Guard: refuse empty result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guard: refuse empty result": {
+      "main": [
+        [
+          {
+            "node": "Sheets: clear old rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets: clear old rows": {
+      "main": [
+        [
+          {
+            "node": "Flatten to sheet rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flatten to sheet rows": {
+      "main": [
+        [
+          {
+            "node": "Sheets: write roster",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily at midnight": {
+      "main": [
+        [
+          {
+            "node": "Build query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-12-01T10:31:45.196Z",
+  "id": "tJy5fKjWZvqRtJ1K",
+  "isArchived": false,
+  "meta": null,
+  "name": "Scio Consultant Roster — pull from Salesforce",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "/* ===== SETTINGS ===== */\nconst SF_INSTANCE = 'https://scionetwork2021.my.salesforce.com';\nconst SF_API      = 'v59.0';\n/* ==================== */\n\n// Only fields that exist on Contact. The AI enrichment (AI_Short_Bio /\n// AI_Tags / AI_Expertise) and Nationality are NOT in Salesforce — they\n// live in the intake Google Sheet only.\n// The three *_Other__c fields are queried but NOT written as their own\n// columns; the next Code node folds them into their parent field.\nconst FIELDS = [\n  'Id',\n  'FirstName',\n  'LastName',\n  'Country_of_Residence__c',\n  'Countries_Know_well__c',\n  'Countries_With_Experience__c',\n  'Mother_Tongue__c',\n  'OtherLanguages__c',\n  'Core_Field__c',\n  'Core_Field_Other__c',\n  'Area_of_Work__c',\n  'Area_of_Work_Other__c',\n  'Roles__c',\n  'Experience_in_Core_Field__c',\n  'Highest_Qualification__c',\n  'Highest_Qualification_Other__c',\n  'Current_Employment__c',\n  'Current_Organisation__c',\n  'Previous_Organisation__c',\n  'Assignment_Types__c',\n  'Available_to_Travel__c',\n  'Work_Through_Scio__c',\n  'Daily_Rate_Range_in_EUR__c',\n  'Short_Bio__c',\n  'Proudest_Assigment__c',\n  '\tCV_Link__c',\n  'Email',\n];\n\n// LIKE 'Yes%' so the em-dash in \"Yes — take me to the roster questions\"\n// can never break the match.\nconst OPP_SUBQUERY = '(SELECT Opportunity.Id, Opportunity.Name, Opportunity.StageName, Opportunity.Amount, Opportunity.CloseDate FROM OpportunityContactRoles)';\n\nconst soql = `SELECT ${FIELDS.join(', ')}, ${OPP_SUBQUERY} FROM Contact `\n  + `WHERE Join_Scio_Consultant_Roster__c LIKE 'Yes%' ORDER BY Id`;\n\nreturn [{\n  json: {\n    sfQueryUrl: `${SF_INSTANCE}/services/data/${SF_API}/query?q=${encodeURIComponent(soql)}`,\n  },\n}];"
+      },
+      "id": "d0c12dde-ce7b-4a99-8867-22e3589aba71",
+      "name": "Build query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1856,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.sfQueryUrl }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "salesforceOAuth2Api",
+        "options": {}
+      },
+      "id": "f9c6fa99-b6aa-461a-8bea-bc96ffbee07d",
+      "name": "SF: query roster contacts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2080,
+        272
+      ],
+      "credentials": {
+        "salesforceOAuth2Api": {
+          "id": "1JVUQfvBt7AbBSQM",
+          "name": "Salesforce account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Guard: this runs BEFORE the sheet is cleared, so a bad query can never\n// wipe the roster and leave you with an empty sheet.\nconst res = $input.first().json;\n\nif (res.done === false) {\n  throw new Error(\n    'Salesforce returned more than one page of results (done=false). '\n    + 'The roster has outgrown a single SOQL page — add pagination via '\n    + 'nextRecordsUrl before trusting this sheet.'\n  );\n}\n\nconst n = (res.records || []).length;\nif (!n) {\n  throw new Error(\n    'Salesforce returned 0 roster contacts. Stopping before the sheet is '\n    + 'cleared. Check Join_Scio_Consultant_Roster__c values and field access.'\n  );\n}\n\nconsole.log(`Roster contacts returned: ${n}`);\nreturn [{ json: res }];"
+      },
+      "id": "e7b79eb2-fe6c-4b11-9efb-5fad14033f58",
+      "name": "Guard: refuse empty result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2304,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "clear",
+        "documentId": {
+          "__rl": true,
+          "value": "1UUkD3jGFl_pS1AC_UjA50WF0LIoC60JZDE2wQ6mk2c8",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Roster_Live",
+          "mode": "name"
+        },
+        "clear": "specificRange",
+        "range": "A2:X"
+      },
+      "id": "9a37a98e-7c74-468e-8199-9656e25a560a",
+      "name": "Sheets: clear old rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2512,
+        272
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aEc5lPRiYjsh4sIp",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Salesforce wraps every record in an `attributes` object — strip it and\n// emit one key per sheet header. Keys MUST match row 1 of the sheet exactly;\n// the append node auto-maps by header name.\nconst clean = (v) => (v === undefined || v === null) ? '' : String(v).trim();\n\n// Fold an \"Other\" free-text field into its parent picklist, so the sheet\n// carries one column instead of two with no information lost.\n//   'Other' + 'Climate finance'            -> 'Climate finance'\n//   'MEL;Other' + 'Climate finance'        -> 'MEL;Climate finance'\n//   'MEL' + ''                             -> 'MEL'\nconst merge = (main, other) => {\n  const m = clean(main);\n  const o = clean(other);\n  if (!o) return m;\n  if (!m || /^other$/i.test(m)) return o;\n  return m.split(';')\n    .map((x) => x.trim())\n    .filter((x) => x && !/^other$/i.test(x))\n    .concat(o)\n    .join(';');\n};\n\n// Opportunities tied to the contact (via Contact Roles) -> one per line:\n// \"Name (Stage) - €Amount\". Blank if none.\nconst fmtOpps = (r) => {\n  const wrap = r.OpportunityContactRoles;\n  const roles = (wrap && wrap.records) || [];\n  const seen = new Set();\n  const opps = roles\n    .map((x) => x.Opportunity)\n    .filter((o) => o && o.Name && !seen.has(o.Id) && seen.add(o.Id))\n    .sort((a, b) => String(b.CloseDate || '').localeCompare(String(a.CloseDate || '')));\n\n  const lines = opps.map((o) => {\n    const stage = o.StageName ? ` (${clean(o.StageName)})` : '';\n    const amt = (o.Amount !== null && o.Amount !== undefined && o.Amount !== '')\n      ? ` - €${Number(o.Amount).toLocaleString('en-US', { maximumFractionDigits: 0 })}`\n      : '';\n    return `${clean(o.Name)}${stage}${amt}`;\n  });\n\n  if (wrap && wrap.done === false) lines.push('… (more opportunities not shown)');\n  return lines.join('\\n');\n};\n\n\nconst records = $('Guard: refuse empty result').first().json.records || [];\n\nreturn records.map((r) => ({\n  json: {\n    'Ref':                     clean(r.Id),\n    'First Name':              clean(r.FirstName),\n    'Last Name':               clean(r.LastName),\n    'Country of Residence':    clean(r.Country_of_Residence__c),\n    'Countries Known Well':    clean(r.Countries_Know_well__c),\n    'Regional Experience':     clean(r.Countries_With_Experience__c),\n    'Native Language':         clean(r.Mother_Tongue__c),\n    'Languages (Ability)':     clean(r.OtherLanguages__c),\n    'Core Expertise':          merge(r.Core_Field__c, r.Core_Field_Other__c),\n    'Areas of Work':           merge(r.Area_of_Work__c, r.Area_of_Work_Other__c),\n    'Roles':                   clean(r.Roles__c),\n    'Years of Experience':     clean(r.Experience_in_Core_Field__c),\n    'Highest Degree':          merge(r.Highest_Qualification__c, r.Highest_Qualification_Other__c),\n    'Employment Status':       clean(r.Current_Employment__c),\n    'Current Organisation':    clean(r.Current_Organisation__c),\n    'Previous Organisations':  clean(r.Previous_Organisation__c).replace(/\\s*\\n+\\s*/g, '; '),\n    'Assignment Types':        clean(r.Assignment_Types__c),\n    'Available to Travel':     clean(r.Available_to_Travel__c),\n    'Open to Work (6 Months)': clean(r.Work_Through_Scio__c),\n    'Daily Rate Range':        clean(r.Daily_Rate_Range_in_EUR__c),\n    'Short Bio':               clean(r.Short_Bio__c),\n    'Proudest Assignment':     clean(r.Proudest_Assigment__c),\n    'CV Link':\nclean(r.CV_Link__c),\n    'Email':\nclean(r.Email),\n    'Opportunities': fmtOpps(r),\n  },\n}));"
+      },
+      "id": "e6edbe2e-f6a5-4443-86df-6b0a25f8c97a",
+      "name": "Flatten to sheet rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2736,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1UUkD3jGFl_pS1AC_UjA50WF0LIoC60JZDE2wQ6mk2c8",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Roster_Live",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Ref",
+              "displayName": "Ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Country of Residence",
+              "displayName": "Country of Residence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Countries Known Well",
+              "displayName": "Countries Known Well",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Regional Experience",
+              "displayName": "Regional Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Native Language",
+              "displayName": "Native Language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Languages (Ability)",
+              "displayName": "Languages (Ability)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Core Expertise",
+              "displayName": "Core Expertise",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Areas of Work",
+              "displayName": "Areas of Work",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Roles",
+              "displayName": "Roles",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Years of Experience",
+              "displayName": "Years of Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Highest Degree",
+              "displayName": "Highest Degree",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Employment Status",
+              "displayName": "Employment Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Current Organisation",
+              "displayName": "Current Organisation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Previous Organisations",
+              "displayName": "Previous Organisations",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Assignment Types",
+              "displayName": "Assignment Types",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Available to Travel",
+              "displayName": "Available to Travel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Open to Work (6 Months)",
+              "displayName": "Open to Work (6 Months)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Daily Rate Range",
+              "displayName": "Daily Rate Range",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Short Bio",
+              "displayName": "Short Bio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Proudest Assignment",
+              "displayName": "Proudest Assignment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "0781db02-7046-4464-beb4-2b4d8a12a7ae",
+      "name": "Sheets: write roster",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2960,
+        272
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aEc5lPRiYjsh4sIp",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "9c6d2870-8d98-4c33-8255-49f9d39419a6",
+      "name": "Daily at midnight",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1632,
+        272
+      ]
+    }
+  ],
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "gz1SScQ6DdkhMGqW"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-12-01T10:31:45.204Z",
+      "createdAt": "2026-12-01T10:31:45.204Z",
+      "role": "workflow:owner",
+      "workflowId": "tJy5fKjWZvqRtJ1K",
+      "projectId": "cFPhnNmamSW061Vq"
+    }
+  ],
+  "staticData": {
+    "node:Daily at midnight": {
+      "recurrenceRules": []
+    }
+  },
+  "tags": [],
+  "triggerCount": 1,
+  "updatedAt": "2026-12-09T05:18:26.288Z",
+  "versionId": "dd1c95d1-31ab-4bc6-913d-224b80300196"
+}
