@@ -68,6 +68,17 @@
           }
         ]
       ]
+    },
+    "Daily at noon": {
+      "main": [
+        [
+          {
+            "node": "Build query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "createdAt": "2026-12-01T10:31:45.196Z",
@@ -78,7 +89,7 @@
   "nodes": [
     {
       "parameters": {
-        "jsCode": "/* ===== SETTINGS ===== */\nconst SF_INSTANCE = 'https://scionetwork2021.my.salesforce.com';\nconst SF_API      = 'v59.0';\n/* ==================== */\n\n// Only fields that exist on Contact. The AI enrichment (AI_Short_Bio /\n// AI_Tags / AI_Expertise) and Nationality are NOT in Salesforce — they\n// live in the intake Google Sheet only.\n// The three *_Other__c fields are queried but NOT written as their own\n// columns; the next Code node folds them into their parent field.\nconst FIELDS = [\n  'Id',\n  'FirstName',\n  'LastName',\n  'Country_of_Residence__c',\n  'Countries_Know_well__c',\n  'Countries_With_Experience__c',\n  'Mother_Tongue__c',\n  'OtherLanguages__c',\n  'Core_Field__c',\n  'Core_Field_Other__c',\n  'Area_of_Work__c',\n  'Area_of_Work_Other__c',\n  'Roles__c',\n  'Experience_in_Core_Field__c',\n  'Highest_Qualification__c',\n  'Highest_Qualification_Other__c',\n  'Current_Employment__c',\n  'Current_Organisation__c',\n  'Previous_Organisation__c',\n  'Assignment_Types__c',\n  'Available_to_Travel__c',\n  'Work_Through_Scio__c',\n  'Daily_Rate_Range_in_EUR__c',\n  'Short_Bio__c',\n  'Proudest_Assigment__c',\n  '\tCV_Link__c',\n  'Email',\n];\n\n// LIKE 'Yes%' so the em-dash in \"Yes — take me to the roster questions\"\n// can never break the match.\nconst OPP_SUBQUERY = '(SELECT Opportunity.Id, Opportunity.Name, Opportunity.StageName, Opportunity.Amount, Opportunity.CloseDate FROM OpportunityContactRoles)';\n\nconst soql = `SELECT ${FIELDS.join(', ')}, ${OPP_SUBQUERY} FROM Contact `\n  + `WHERE Join_Scio_Consultant_Roster__c LIKE 'Yes%' ORDER BY Id`;\n\nreturn [{\n  json: {\n    sfQueryUrl: `${SF_INSTANCE}/services/data/${SF_API}/query?q=${encodeURIComponent(soql)}`,\n  },\n}];"
+        "jsCode": "/* ===== SETTINGS ===== */\nconst SF_INSTANCE = 'https://scionetwork2021.my.salesforce.com';\nconst SF_API      = 'v59.0';\n/* ==================== */\n\n// Only fields that exist on Contact. The AI enrichment (AI_Short_Bio /\n// AI_Tags / AI_Expertise) and Nationality are NOT in Salesforce — they\n// live in the intake Google Sheet only.\n// The three *_Other__c fields are queried but NOT written as their own\n// columns; the next Code node folds them into their parent field.\nconst FIELDS = [\n  'Id',\n  'FirstName',\n  'LastName',\n  'Country_of_Residence__c',\n  'Countries_Know_well__c',\n  'Countries_With_Experience__c',\n  'Mother_Tongue__c',\n  'OtherLanguages__c',\n  'Core_Field__c',\n  'Core_Field_Other__c',\n  'Area_of_Work__c',\n  'Area_of_Work_Other__c',\n  'Roles__c',\n  'Experience_in_Core_Field__c',\n  'Highest_Qualification__c',\n  'Highest_Qualification_Other__c',\n  'Current_Employment__c',\n  'Current_Organisation__c',\n  'Previous_Organisation__c',\n  'Assignment_Types__c',\n  'Available_to_Travel__c',\n  'Work_Through_Scio__c',\n  'Daily_Rate_Range_in_EUR__c',\n  'Short_Bio__c',\n  'Proudest_Assigment__c',\n  '\tCV_Link__c',\n  'Email',\n];\n\n// LIKE 'Yes%' so the em-dash in \"Yes — take me to the roster questions\"\n// can never break the match.\nconst OPP_SUBQUERY = '(SELECT Opportunity__c, Opportunity__r.Name, Opportunity__r.StageName, Opportunity__r.Amount, Opportunity__r.CloseDate FROM Team_Members__r WHERE Opportunity__c != null)';\n\nconst soql = `SELECT ${FIELDS.join(', ')}, ${OPP_SUBQUERY} FROM Contact `\n  + `WHERE Join_Scio_Consultant_Roster__c LIKE 'Yes%' ORDER BY Id`;\n\nreturn [{\n  json: {\n    sfQueryUrl: `${SF_INSTANCE}/services/data/${SF_API}/query?q=${encodeURIComponent(soql)}`,\n  },\n}];"
       },
       "id": "d0c12dde-ce7b-4a99-8867-22e3589aba71",
       "name": "Build query",
@@ -94,7 +105,18 @@
         "url": "={{ $json.sfQueryUrl }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "salesforceOAuth2Api",
-        "options": {}
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "responseContainsNextURL",
+              "nextURL": "={{ $response.body.nextRecordsUrl ? 'https://scionetwork2021.my.salesforce.com' + $response.body.nextRecordsUrl : '' }}",
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.done === true }}",
+              "limitPagesFetched": true,
+              "maxRequests": 20
+            }
+          }
+        }
       },
       "id": "f9c6fa99-b6aa-461a-8bea-bc96ffbee07d",
       "name": "SF: query roster contacts",
@@ -113,7 +135,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Guard: this runs BEFORE the sheet is cleared, so a bad query can never\n// wipe the roster and leave you with an empty sheet.\nconst res = $input.first().json;\n\nif (res.done === false) {\n  throw new Error(\n    'Salesforce returned more than one page of results (done=false). '\n    + 'The roster has outgrown a single SOQL page — add pagination via '\n    + 'nextRecordsUrl before trusting this sheet.'\n  );\n}\n\nconst n = (res.records || []).length;\nif (!n) {\n  throw new Error(\n    'Salesforce returned 0 roster contacts. Stopping before the sheet is '\n    + 'cleared. Check Join_Scio_Consultant_Roster__c values and field access.'\n  );\n}\n\nconsole.log(`Roster contacts returned: ${n}`);\nreturn [{ json: res }];"
+        "jsCode": "// Merge all pages from the paginated query into one result, so the\n// Flatten node (which reads .first().json.records) keeps working unchanged.\nconst pages = $input.all().map((i) => i.json);\nconst last = pages[pages.length - 1] || {};\n\nif (last.done === false) {\n  throw new Error(\n    'Salesforce pagination ended before the last page (done=false). '\n    + 'Raise Max Pages on the query node before trusting this sheet.'\n  );\n}\n\nconst records = pages.flatMap((p) => p.records || []);\n\nif (!records.length) {\n  throw new Error(\n    'Salesforce returned 0 roster contacts. Stopping before the sheet is '\n    + 'cleared. Check Join_Scio_Consultant_Roster__c values and field access.'\n  );\n}\n\nconsole.log('Roster contacts returned: ' + records.length + ' across ' + pages.length + ' page(s)');\nreturn [{ json: { done: true, totalSize: records.length, records } }];"
       },
       "id": "e7b79eb2-fe6c-4b11-9efb-5fad14033f58",
       "name": "Guard: refuse empty result",
@@ -138,7 +160,7 @@
           "mode": "name"
         },
         "clear": "specificRange",
-        "range": "A2:X"
+        "range": "A2:Y"
       },
       "id": "9a37a98e-7c74-468e-8199-9656e25a560a",
       "name": "Sheets: clear old rows",
@@ -157,7 +179,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Salesforce wraps every record in an `attributes` object — strip it and\n// emit one key per sheet header. Keys MUST match row 1 of the sheet exactly;\n// the append node auto-maps by header name.\nconst clean = (v) => (v === undefined || v === null) ? '' : String(v).trim();\n\n// Fold an \"Other\" free-text field into its parent picklist, so the sheet\n// carries one column instead of two with no information lost.\n//   'Other' + 'Climate finance'            -> 'Climate finance'\n//   'MEL;Other' + 'Climate finance'        -> 'MEL;Climate finance'\n//   'MEL' + ''                             -> 'MEL'\nconst merge = (main, other) => {\n  const m = clean(main);\n  const o = clean(other);\n  if (!o) return m;\n  if (!m || /^other$/i.test(m)) return o;\n  return m.split(';')\n    .map((x) => x.trim())\n    .filter((x) => x && !/^other$/i.test(x))\n    .concat(o)\n    .join(';');\n};\n\n// Opportunities tied to the contact (via Contact Roles) -> one per line:\n// \"Name (Stage) - €Amount\". Blank if none.\nconst fmtOpps = (r) => {\n  const wrap = r.OpportunityContactRoles;\n  const roles = (wrap && wrap.records) || [];\n  const seen = new Set();\n  const opps = roles\n    .map((x) => x.Opportunity)\n    .filter((o) => o && o.Name && !seen.has(o.Id) && seen.add(o.Id))\n    .sort((a, b) => String(b.CloseDate || '').localeCompare(String(a.CloseDate || '')));\n\n  const lines = opps.map((o) => {\n    const stage = o.StageName ? ` (${clean(o.StageName)})` : '';\n    const amt = (o.Amount !== null && o.Amount !== undefined && o.Amount !== '')\n      ? ` - €${Number(o.Amount).toLocaleString('en-US', { maximumFractionDigits: 0 })}`\n      : '';\n    return `${clean(o.Name)}${stage}${amt}`;\n  });\n\n  if (wrap && wrap.done === false) lines.push('… (more opportunities not shown)');\n  return lines.join('\\n');\n};\n\n\nconst records = $('Guard: refuse empty result').first().json.records || [];\n\nreturn records.map((r) => ({\n  json: {\n    'Ref':                     clean(r.Id),\n    'First Name':              clean(r.FirstName),\n    'Last Name':               clean(r.LastName),\n    'Country of Residence':    clean(r.Country_of_Residence__c),\n    'Countries Known Well':    clean(r.Countries_Know_well__c),\n    'Regional Experience':     clean(r.Countries_With_Experience__c),\n    'Native Language':         clean(r.Mother_Tongue__c),\n    'Languages (Ability)':     clean(r.OtherLanguages__c),\n    'Core Expertise':          merge(r.Core_Field__c, r.Core_Field_Other__c),\n    'Areas of Work':           merge(r.Area_of_Work__c, r.Area_of_Work_Other__c),\n    'Roles':                   clean(r.Roles__c),\n    'Years of Experience':     clean(r.Experience_in_Core_Field__c),\n    'Highest Degree':          merge(r.Highest_Qualification__c, r.Highest_Qualification_Other__c),\n    'Employment Status':       clean(r.Current_Employment__c),\n    'Current Organisation':    clean(r.Current_Organisation__c),\n    'Previous Organisations':  clean(r.Previous_Organisation__c).replace(/\\s*\\n+\\s*/g, '; '),\n    'Assignment Types':        clean(r.Assignment_Types__c),\n    'Available to Travel':     clean(r.Available_to_Travel__c),\n    'Open to Work (6 Months)': clean(r.Work_Through_Scio__c),\n    'Daily Rate Range':        clean(r.Daily_Rate_Range_in_EUR__c),\n    'Short Bio':               clean(r.Short_Bio__c),\n    'Proudest Assignment':     clean(r.Proudest_Assigment__c),\n    'CV Link':\nclean(r.CV_Link__c),\n    'Email':\nclean(r.Email),\n    'Opportunities': fmtOpps(r),\n  },\n}));"
+        "jsCode": "// Salesforce wraps every record in an `attributes` object — strip it and\n// emit one key per sheet header. Keys MUST match row 1 of the sheet exactly;\n// the append node auto-maps by header name.\nconst clean = (v) => (v === undefined || v === null) ? '' : String(v).trim();\n\n// Fold an \"Other\" free-text field into its parent picklist, so the sheet\n// carries one column instead of two with no information lost.\n//   'Other' + 'Climate finance'            -> 'Climate finance'\n//   'MEL;Other' + 'Climate finance'        -> 'MEL;Climate finance'\n//   'MEL' + ''                             -> 'MEL'\nconst merge = (main, other) => {\n  const m = clean(main);\n  const o = clean(other);\n  if (!o) return m;\n  if (!m || /^other$/i.test(m)) return o;\n  return m.split(';')\n    .map((x) => x.trim())\n    .filter((x) => x && !/^other$/i.test(x))\n    .concat(o)\n    .join(';');\n};\n\n// Opportunities tied to the contact (via Contact Roles) -> one per line:\n// \"Name (Stage) - €Amount\". Blank if none.\n// New\nconst fmtOpps = (r) => {\n  const wrap = r.Team_Members__r;\n  const seen = new Set();\n  const opps = ((wrap && wrap.records) || [])\n    .filter((t) => t && t.Opportunity__r && t.Opportunity__r.Name && !seen.has(t.Opportunity__c) && seen.add(t.Opportunity__c))\n    .map((t) => t.Opportunity__r)\n    .sort((a, b) => String(b.CloseDate || '').localeCompare(String(a.CloseDate || '')));\n\n  if (!opps.length) return '';\n\n  const lines = opps.map((o) => {\n    const stage = o.StageName ? ` (${clean(o.StageName)})` : '';\n    const amt = (o.Amount !== null && o.Amount !== undefined && o.Amount !== '')\n      ? ` - €${Number(o.Amount).toLocaleString('en-US', { maximumFractionDigits: 0 })}`\n      : '';\n    return `• ${clean(o.Name)}${stage}${amt}`;\n  });\n\n  // Salesforce returns at most 200 team members per contact inside this query.\n  // If a contact has more, flag it instead of silently cutting the list.\n  if (wrap && wrap.done === false) lines.push('… (list incomplete: over 200 team members)');\n\n  return [`${opps.length} opportunities (most recent first)`, ...lines].join('\\n');\n};\n// end of new\n\nconst records = $('Guard: refuse empty result').first().json.records || [];\n\nreturn records.map((r) => ({\n  json: {\n    'Ref':                     clean(r.Id),\n    'First Name':              clean(r.FirstName),\n    'Last Name':               clean(r.LastName),\n    'Country of Residence':    clean(r.Country_of_Residence__c),\n    'Countries Known Well':    clean(r.Countries_Know_well__c),\n    'Regional Experience':     clean(r.Countries_With_Experience__c),\n    'Native Language':         clean(r.Mother_Tongue__c),\n    'Languages (Ability)':     clean(r.OtherLanguages__c),\n    'Core Expertise':          merge(r.Core_Field__c, r.Core_Field_Other__c),\n    'Areas of Work':           merge(r.Area_of_Work__c, r.Area_of_Work_Other__c),\n    'Roles':                   clean(r.Roles__c),\n    'Years of Experience':     clean(r.Experience_in_Core_Field__c),\n    'Highest Degree':          merge(r.Highest_Qualification__c, r.Highest_Qualification_Other__c),\n    'Employment Status':       clean(r.Current_Employment__c),\n    'Current Organisation':    clean(r.Current_Organisation__c),\n    'Previous Organisations':  clean(r.Previous_Organisation__c).replace(/\\s*\\n+\\s*/g, '; '),\n    'Assignment Types':        clean(r.Assignment_Types__c),\n    'Available to Travel':     clean(r.Available_to_Travel__c),\n    'Open to Work (6 Months)': clean(r.Work_Through_Scio__c),\n    'Daily Rate Range':        clean(r.Daily_Rate_Range_in_EUR__c),\n    'Short Bio':               clean(r.Short_Bio__c),\n    'Proudest Assignment':     clean(r.Proudest_Assigment__c),\n    'CV Link':\nclean(r.CV_Link__c),\n    'Email':\nclean(r.Email),\n    'Opportunities': fmtOpps(r),\n  },\n}));"
       },
       "id": "e6edbe2e-f6a5-4443-86df-6b0a25f8c97a",
       "name": "Flatten to sheet rows",
@@ -444,8 +466,27 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
+        1584,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 12
+            }
+          ]
+        }
+      },
+      "id": "94f0e350-71fe-43fd-9d41-ca53d04e5337",
+      "name": "Daily at noon",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
         1632,
-        272
+        448
       ]
     }
   ],
@@ -473,6 +514,6 @@
   },
   "tags": [],
   "triggerCount": 1,
-  "updatedAt": "2026-12-09T05:18:26.288Z",
-  "versionId": "dd1c95d1-31ab-4bc6-913d-224b80300196"
+  "updatedAt": "2026-12-09T11:43:09.019Z",
+  "versionId": "3df98232-3c4c-45df-a5a9-862fa8c58292"
 }
