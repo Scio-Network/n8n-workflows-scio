@@ -1,0 +1,702 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Sheets: clear snapshot tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flatten to sheet rows": {
+      "main": [
+        [
+          {
+            "node": "Sheets: write snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets: clear snapshot tab": {
+      "main": [
+        [
+          {
+            "node": "Flatten to sheet rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-12-09T15:30:01.949Z",
+  "id": "boinQxERUCmU0XyP",
+  "isArchived": true,
+  "meta": null,
+  "name": "snapshot workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "clear",
+        "documentId": {
+          "__rl": true,
+          "value": "1w_D_0QcFS7u8r5-fCsZVRWxo3ikEeVNNWa53d1OE6mw",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Snapshot_2026-12-09",
+          "mode": "name"
+        },
+        "clear": "specificRange",
+        "range": "A2:BB"
+      },
+      "id": "5f707e5e-7d33-4f11-bdde-9d8e5b8d9812",
+      "name": "Sheets: clear snapshot tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2352,
+        336
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aEc5lPRiYjsh4sIp",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "370b2b5c-be26-4c46-8e1c-fa75b0063ef2",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        2144,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Strip Salesforce's `attributes` wrapper and emit one key per sheet header.\n// Headers are the raw API names on purpose: this is an audit record, so exact\n// fidelity matters more than readability.\nconst clean = (v) => (v === undefined || v === null) ? '' : String(v);\n\nconst records = $('Guard: refuse empty result').first().json.records || [];\n\nreturn records.map((r) => ({\n  json: {\n    'Id':                                            clean(r.Id),\n    'RecordTypeName':                                clean(r.RecordType && r.RecordType.Name),\n    'FirstName':                                     clean(r.FirstName),\n    'LastName':                                      clean(r.LastName),\n    'Email':                                         clean(r.Email),\n    'MobilePhone':                                   clean(r.MobilePhone),\n    'LinkedIn_Link__c':                              clean(r.LinkedIn_Link__c),\n    'Country_of_Residence__c':                       clean(r.Country_of_Residence__c),\n    'Short_Bio__c':                                  clean(r.Short_Bio__c),\n    'Previous_Organisation__c':                      clean(r.Previous_Organisation__c),\n    'Countries_Know_well__c':                        clean(r.Countries_Know_well__c),\n    'Area_of_Work__c':                               clean(r.Area_of_Work__c),\n    'Area_of_Work_Other__c':                         clean(r.Area_of_Work_Other__c),\n    'Current_Organisation__c':                       clean(r.Current_Organisation__c),\n    'Other_Employment__c':                           clean(r.Other_Employment__c),\n    'Current_Employment__c':                         clean(r.Current_Employment__c),\n    'Join_Scio_Consultant_Roster__c':                clean(r.Join_Scio_Consultant_Roster__c),\n    'Consent_To_Joining_Scio__c':                    clean(r.Consent_To_Joining_Scio__c),\n    'Scio_Website_Name_and_Profile_Consent__c':      clean(r.Scio_Website_Name_and_Profile_Consent__c),\n    'LinkedIn_and_Professional_Communications__c':   clean(r.LinkedIn_and_Professional_Communications__c),\n    'Profile_Picture_Consent__c':                    clean(r.Profile_Picture_Consent__c),\n    'Work_Through_Scio__c':                          clean(r.Work_Through_Scio__c),\n    'Highest_Qualification__c':                      clean(r.Highest_Qualification__c),\n    'Highest_Qualification_Other__c':                clean(r.Highest_Qualification_Other__c),\n    'Assignment_Types__c':                           clean(r.Assignment_Types__c),\n    'Available_to_Travel__c':                        clean(r.Available_to_Travel__c),\n    'Roles__c':                                      clean(r.Roles__c),\n    'Core_Field__c':                                 clean(r.Core_Field__c),\n    'Core_Field_Other__c':                           clean(r.Core_Field_Other__c),\n    'Experience_in_Core_Field__c':                   clean(r.Experience_in_Core_Field__c),\n    'Countries_With_Experience__c':                  clean(r.Countries_With_Experience__c),\n    'Mother_Tongue__c':                              clean(r.Mother_Tongue__c),\n    'OtherLanguages__c':                             clean(r.OtherLanguages__c),\n    'Proudest_Assigment__c':                         clean(r.Proudest_Assigment__c),\n    'Daily_Rate_Range_in_EUR__c':                    clean(r.Daily_Rate_Range_in_EUR__c),\n    'Roster_Information_above_is_accurate__c':       clean(r.Roster_Information_above_is_accurate__c),\n    'Roster_Information_Access_by_Scio__c':          clean(r.Roster_Information_Access_by_Scio__c),\n    'Vouch_Name_1__c':                               clean(r.Vouch_Name_1__c),\n    'Vouch_Role_1__c':                               clean(r.Vouch_Role_1__c),\n    'Vouch_Email_1__c':                              clean(r.Vouch_Email_1__c),\n    'Vouch_Name_2__c':                               clean(r.Vouch_Name_2__c),\n    'Vouch_Role_2__c':                               clean(r.Vouch_Role_2__c),\n    'Vouch_Email_2__c':                              clean(r.Vouch_Email_2__c),\n    'Vouch_Name_3__c':                               clean(r.Vouch_Name_3__c),\n    'Vouch_Role_3__c':                               clean(r.Vouch_Role_3__c),\n    'Vouch_Email_3__c':                              clean(r.Vouch_Email_3__c),\n    'CV_Link__c':                                    clean(r.CV_Link__c),\n    'Photo_Link__c':                                 clean(r.Photo_Link__c),\n    'Full_CV_Attached__c':                           clean(r.Full_CV_Attached__c),\n    'High_res_Photo_Attached__c':                    clean(r.High_res_Photo_Attached__c),\n    'CreatedDate':                                   clean(r.CreatedDate),\n    'CreatedById':                                   clean(r.CreatedById),\n    'LastModifiedDate':                              clean(r.LastModifiedDate),\n    'LastModifiedById':                              clean(r.LastModifiedById),\n  },\n}));"
+      },
+      "id": "2bb7cd39-42a2-4ffb-96ad-371a2f2377bb",
+      "name": "Flatten to sheet rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1w_D_0QcFS7u8r5-fCsZVRWxo3ikEeVNNWa53d1OE6mw",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Snapshot_2026-12-09",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Id": "={{ $json.Id }}",
+            "RecordTypeName": "={{ $json.RecordTypeName }}",
+            "FirstName": "={{ $json.FirstName }}",
+            "LastName": "={{ $json.LastName }}",
+            "Email": "={{ $json.Email }}",
+            "MobilePhone": "={{ $json.MobilePhone }}",
+            "LinkedIn_Link__c": "={{ $json.LinkedIn_Link__c }}",
+            "LastModifiedById": "={{ $json.LastModifiedById }}",
+            "LastModifiedDate": "={{ $json.LastModifiedDate }}",
+            "CreatedById": "={{ $json.CreatedById }}",
+            "CreatedDate": "={{ $json.CreatedDate }}",
+            "High_res_Photo_Attached__c": "={{ $json.High_res_Photo_Attached__c }}",
+            "Full_CV_Attached__c": "={{ $json.Full_CV_Attached__c }}",
+            "Photo_Link__c": "={{ $json.Photo_Link__c }}",
+            "CV_Link__c": "={{ $json.CV_Link__c }}",
+            "Vouch_Email_3__c": "={{ $json.Vouch_Email_3__c }}",
+            "Vouch_Role_3__c": "={{ $json.Vouch_Role_3__c }}",
+            "Vouch_Name_3__c": "={{ $json.Vouch_Name_3__c }}",
+            "Vouch_Email_2__c": "={{ $json.Vouch_Email_2__c }}",
+            "Vouch_Role_2__c": "={{ $json.Vouch_Role_2__c }}",
+            "Vouch_Name_2__c": "={{ $json.Vouch_Name_2__c }}",
+            "Vouch_Email_1__c": "={{ $json.Vouch_Email_1__c }}",
+            "Vouch_Role_1__c": "={{ $json.Vouch_Role_1__c }}",
+            "Vouch_Name_1__c": "={{ $json.Vouch_Name_1__c }}",
+            "Roster_Information_Access_by_Scio__c": "={{ $json.Roster_Information_Access_by_Scio__c }}",
+            "Roster_Information_above_is_accurate__c": "={{ $json.Roster_Information_above_is_accurate__c }}",
+            "Daily_Rate_Range_in_EUR__c": "={{ $json.Daily_Rate_Range_in_EUR__c }}",
+            "Proudest_Assigment__c": "={{ $json.Proudest_Assigment__c }}",
+            "OtherLanguages__c": "={{ $json.OtherLanguages__c }}",
+            "Mother_Tongue__c": "={{ $json.Mother_Tongue__c }}",
+            "Countries_With_Experience__c": "={{ $json.Countries_With_Experience__c }}",
+            "Experience_in_Core_Field__c": "={{ $json.Experience_in_Core_Field__c }}",
+            "Core_Field_Other__c": "={{ $json.Core_Field_Other__c }}",
+            "Core_Field__c": "={{ $json.Core_Field__c }}",
+            "Roles__c": "={{ $json.Roles__c }}",
+            "Available_to_Travel__c": "={{ $json.Available_to_Travel__c }}",
+            "Assignment_Types__c": "={{ $json.Assignment_Types__c }}",
+            "Highest_Qualification_Other__c": "={{ $json.Highest_Qualification_Other__c }}",
+            "Highest_Qualification__c": "={{ $json.Highest_Qualification__c }}",
+            "Work_Through_Scio__c": "={{ $json.Work_Through_Scio__c }}",
+            "Profile_Picture_Consent__c": "={{ $json.Profile_Picture_Consent__c }}",
+            "LinkedIn_and_Professional_Communications__c": "={{ $json.LinkedIn_and_Professional_Communications__c }}",
+            "Scio_Website_Name_and_Profile_Consent__c": "={{ $json.Scio_Website_Name_and_Profile_Consent__c }}",
+            "Consent_To_Joining_Scio__c": "={{ $json.Consent_To_Joining_Scio__c }}",
+            "Join_Scio_Consultant_Roster__c": "={{ $json.Join_Scio_Consultant_Roster__c }}",
+            "Current_Employment__c": "={{ $json.Current_Employment__c }}",
+            "Other_Employment__c": "={{ $json.Other_Employment__c }}",
+            "Current_Organisation__c": "={{ $json.Current_Organisation__c }}",
+            "Area_of_Work_Other__c": "={{ $json.Area_of_Work_Other__c }}",
+            "Area_of_Work__c": "={{ $json.Area_of_Work__c }}",
+            "Countries_Know_well__c": "={{ $json.Countries_Know_well__c }}",
+            "Previous_Organisation__c": "={{ $json.Previous_Organisation__c }}",
+            "Short_Bio__c": "={{ $json.Short_Bio__c }}",
+            "Country_of_Residence__c": "={{ $json.Country_of_Residence__c }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "RecordTypeName",
+              "displayName": "RecordTypeName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FirstName",
+              "displayName": "FirstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LastName",
+              "displayName": "LastName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "MobilePhone",
+              "displayName": "MobilePhone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn_Link__c",
+              "displayName": "LinkedIn_Link__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Country_of_Residence__c",
+              "displayName": "Country_of_Residence__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Short_Bio__c",
+              "displayName": "Short_Bio__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Previous_Organisation__c",
+              "displayName": "Previous_Organisation__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Countries_Know_well__c",
+              "displayName": "Countries_Know_well__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Area_of_Work__c",
+              "displayName": "Area_of_Work__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Area_of_Work_Other__c",
+              "displayName": "Area_of_Work_Other__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Current_Organisation__c",
+              "displayName": "Current_Organisation__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Other_Employment__c",
+              "displayName": "Other_Employment__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Current_Employment__c",
+              "displayName": "Current_Employment__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Join_Scio_Consultant_Roster__c",
+              "displayName": "Join_Scio_Consultant_Roster__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Consent_To_Joining_Scio__c",
+              "displayName": "Consent_To_Joining_Scio__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Scio_Website_Name_and_Profile_Consent__c",
+              "displayName": "Scio_Website_Name_and_Profile_Consent__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn_and_Professional_Communications__c",
+              "displayName": "LinkedIn_and_Professional_Communications__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Profile_Picture_Consent__c",
+              "displayName": "Profile_Picture_Consent__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Work_Through_Scio__c",
+              "displayName": "Work_Through_Scio__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Highest_Qualification__c",
+              "displayName": "Highest_Qualification__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Highest_Qualification_Other__c",
+              "displayName": "Highest_Qualification_Other__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assignment_Types__c",
+              "displayName": "Assignment_Types__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Available_to_Travel__c",
+              "displayName": "Available_to_Travel__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Roles__c",
+              "displayName": "Roles__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Core_Field__c",
+              "displayName": "Core_Field__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Core_Field_Other__c",
+              "displayName": "Core_Field_Other__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Experience_in_Core_Field__c",
+              "displayName": "Experience_in_Core_Field__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Countries_With_Experience__c",
+              "displayName": "Countries_With_Experience__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mother_Tongue__c",
+              "displayName": "Mother_Tongue__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "OtherLanguages__c",
+              "displayName": "OtherLanguages__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Proudest_Assigment__c",
+              "displayName": "Proudest_Assigment__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Daily_Rate_Range_in_EUR__c",
+              "displayName": "Daily_Rate_Range_in_EUR__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Roster_Information_above_is_accurate__c",
+              "displayName": "Roster_Information_above_is_accurate__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Roster_Information_Access_by_Scio__c",
+              "displayName": "Roster_Information_Access_by_Scio__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Vouch_Name_1__c",
+              "displayName": "Vouch_Name_1__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Vouch_Role_1__c",
+              "displayName": "Vouch_Role_1__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Vouch_Email_1__c",
+              "displayName": "Vouch_Email_1__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Vouch_Name_2__c",
+              "displayName": "Vouch_Name_2__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Vouch_Role_2__c",
+              "displayName": "Vouch_Role_2__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Vouch_Email_2__c",
+              "displayName": "Vouch_Email_2__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Vouch_Name_3__c",
+              "displayName": "Vouch_Name_3__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Vouch_Role_3__c",
+              "displayName": "Vouch_Role_3__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Vouch_Email_3__c",
+              "displayName": "Vouch_Email_3__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CV_Link__c",
+              "displayName": "CV_Link__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Photo_Link__c",
+              "displayName": "Photo_Link__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Full_CV_Attached__c",
+              "displayName": "Full_CV_Attached__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "High_res_Photo_Attached__c",
+              "displayName": "High_res_Photo_Attached__c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CreatedDate",
+              "displayName": "CreatedDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CreatedById",
+              "displayName": "CreatedById",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LastModifiedDate",
+              "displayName": "LastModifiedDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LastModifiedById",
+              "displayName": "LastModifiedById",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b0cfbd73-a2f2-4109-bb9c-275a05281953",
+      "name": "Sheets: write snapshot",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2912,
+        336
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aEc5lPRiYjsh4sIp",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-12-09T15:30:01.966Z",
+      "createdAt": "2026-12-09T15:30:01.966Z",
+      "role": "workflow:owner",
+      "workflowId": "boinQxERUCmU0XyP",
+      "projectId": "cFPhnNmamSW061Vq"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-09T16:42:26.000Z",
+  "versionId": "0baf544e-d1b2-4338-aea2-9e5e8cfcd8ea"
+}
