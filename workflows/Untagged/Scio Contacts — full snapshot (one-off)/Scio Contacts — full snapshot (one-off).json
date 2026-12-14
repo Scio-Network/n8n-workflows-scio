@@ -1,0 +1,142 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "When clicking Execute": {
+      "main": [
+        [
+          {
+            "node": "SF: query all contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SF: query all contacts": {
+      "main": [
+        [
+          {
+            "node": "Guard: refuse empty result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guard: refuse empty result": {
+      "main": [
+        [
+          {
+            "node": "Call snapshot workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call snapshot workflow": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "createdAt": "2026-12-09T15:15:07.529Z",
+  "id": "ruyvA7Pa8wqhjUmL",
+  "isArchived": true,
+  "meta": null,
+  "name": "Scio Contacts — full snapshot (one-off)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "4eb7870e-460d-47e2-822e-f47ec1c98cb9",
+      "name": "When clicking Execute",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "search",
+        "query": "SELECT Id, RecordType.Name, FirstName, LastName, Email, MobilePhone, LinkedIn_Link__c, Country_of_Residence__c, Short_Bio__c, Previous_Organisation__c, Countries_Know_well__c, Area_of_Work__c, Area_of_Work_Other__c, Current_Organisation__c, Other_Employment__c, Current_Employment__c, Join_Scio_Consultant_Roster__c, Consent_To_Joining_Scio__c, Scio_Website_Name_and_Profile_Consent__c, LinkedIn_and_Professional_Communications__c, Profile_Picture_Consent__c, Work_Through_Scio__c, Highest_Qualification__c, Highest_Qualification_Other__c, Assignment_Types__c, Available_to_Travel__c, Roles__c, Core_Field__c, Core_Field_Other__c, Experience_in_Core_Field__c, Countries_With_Experience__c, Mother_Tongue__c, OtherLanguages__c, Proudest_Assigment__c, Daily_Rate_Range_in_EUR__c, Roster_Information_above_is_accurate__c, Roster_Information_Access_by_Scio__c, Vouch_Name_1__c, Vouch_Role_1__c, Vouch_Email_1__c, Vouch_Name_2__c, Vouch_Role_2__c, Vouch_Email_2__c, Vouch_Name_3__c, Vouch_Role_3__c, Vouch_Email_3__c, CV_Link__c, Photo_Link__c, Full_CV_Attached__c, High_res_Photo_Attached__c, CreatedDate, CreatedById, LastModifiedDate, LastModifiedById FROM Contact ORDER BY LastName, FirstName, CreatedDate"
+      },
+      "id": "1cfb0613-b726-47a0-b803-fe0ab794af6c",
+      "name": "SF: query all contacts",
+      "type": "n8n-nodes-base.salesforce",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        336
+      ],
+      "credentials": {
+        "salesforceOAuth2Api": {
+          "id": "1JVUQfvBt7AbBSQM",
+          "name": "Salesforce account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Collapse the Salesforce node's per-record items into one item carrying every\n// record, and refuse to continue if the result looks truncated. This runs BEFORE\n// the sheet is cleared, so a short read can never overwrite a good snapshot.\nconst EXPECTED_MIN = 454;   // baseline captured 2026-12-09\n\nconst records = $input.all().map((i) => i.json);\nconst n = records.length;\n\nif (!n) {\n  throw new Error('Salesforce returned 0 contacts. Refusing to write an empty snapshot.');\n}\nif (n < EXPECTED_MIN) {\n  throw new Error(\n    `Only ${n} contacts returned, expected at least ${EXPECTED_MIN}. `\n    + 'The query was truncated — do NOT trust this snapshot. '\n    + 'Check the Salesforce node is returning all records.'\n  );\n}\n\nconsole.log(`Snapshot contacts: ${n}`);\nreturn [{ json: { records, total: n } }];"
+      },
+      "id": "9b58ef48-5c1f-4911-91ec-d1cef36f54fe",
+      "name": "Guard: refuse empty result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2096,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "boinQxERUCmU0XyP",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/boinQxERUCmU0XyP",
+          "cachedResultName": "snapshot workflow"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2352,
+        336
+      ],
+      "name": "Call snapshot workflow",
+      "id": "025579e7-7c1b-4448-814e-c099a5c29db5"
+    }
+  ],
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-12-09T15:15:07.535Z",
+      "createdAt": "2026-12-09T15:15:07.535Z",
+      "role": "workflow:owner",
+      "workflowId": "ruyvA7Pa8wqhjUmL",
+      "projectId": "cFPhnNmamSW061Vq"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-09T16:42:32.000Z",
+  "versionId": "f642c50d-3bf7-4b86-8d16-81f9547ae480"
+}
