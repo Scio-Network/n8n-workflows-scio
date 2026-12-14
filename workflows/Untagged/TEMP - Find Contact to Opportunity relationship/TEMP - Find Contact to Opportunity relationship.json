@@ -1,0 +1,151 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "activeVersionId": null,
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Describe Contact",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Describe Opportunity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Describe Contact": {
+      "main": [
+        [
+          {
+            "node": "Contact child objects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Describe Opportunity": {
+      "main": [
+        [
+          {
+            "node": "Opportunity reference fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-12-09T06:11:05.877Z",
+  "id": "wEEVX0XuaVhhfgkC",
+  "isArchived": true,
+  "meta": null,
+  "name": "TEMP - Find Contact to Opportunity relationship",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "68ac5b4b-7327-41dd-99d8-43700a9686f8",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://scionetwork2021.my.salesforce.com/services/data/v59.0/sobjects/Contact/describe",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "salesforceOAuth2Api",
+        "options": {}
+      },
+      "id": "be4fdbb0-4b9b-4b56-9748-69bfcd12c09d",
+      "name": "Describe Contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "salesforceOAuth2Api": {
+          "id": "1JVUQfvBt7AbBSQM",
+          "name": "Salesforce account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst rels = (d.childRelationships || []).filter(r => r.childSObject === 'Opportunity' || r.childSObject.indexOf('Opportunity') === 0 || r.childSObject.endsWith('__c'));\nif (!rels.length) return [{ json: { note: 'No Opportunity-like or custom child objects found on Contact' } }];\nreturn rels.map(r => ({ json: { childSObject: r.childSObject, field: r.field, relationshipName: r.relationshipName } }));"
+      },
+      "id": "1eb562a3-3447-4035-85f3-f486ec48716e",
+      "name": "Contact child objects",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://scionetwork2021.my.salesforce.com/services/data/v59.0/sobjects/Opportunity/describe",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "salesforceOAuth2Api",
+        "options": {}
+      },
+      "id": "8117c2f7-b48f-4d66-9b5d-cffcb2b3c031",
+      "name": "Describe Opportunity",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        224
+      ],
+      "credentials": {
+        "salesforceOAuth2Api": {
+          "id": "1JVUQfvBt7AbBSQM",
+          "name": "Salesforce account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst refs = (d.fields || []).filter(f => f.type === 'reference').map(f => ({ field: f.name, label: f.label, referenceTo: (f.referenceTo || []).join(','), relationshipName: f.relationshipName }));\nreturn refs.map(r => ({ json: r }));"
+      },
+      "id": "209b16f4-bb4d-4ae0-b5b1-3c7808f23e77",
+      "name": "Opportunity reference fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        224
+      ]
+    }
+  ],
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-12-09T06:11:05.888Z",
+      "createdAt": "2026-12-09T06:11:05.888Z",
+      "role": "workflow:owner",
+      "workflowId": "wEEVX0XuaVhhfgkC",
+      "projectId": "cFPhnNmamSW061Vq"
+    }
+  ],
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-09T15:11:37.000Z",
+  "versionId": "d77c804d-3fc8-4013-95f2-b3a3375e657a"
+}
