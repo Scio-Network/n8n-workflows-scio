@@ -1,9 +1,9 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-11-26T07:39:11.934Z",
-    "createdAt": "2026-11-26T07:39:11.934Z",
-    "versionId": "df27dbd6-e283-415e-8e21-06ac325b768d",
+    "updatedAt": "2026-12-14T01:44:05.779Z",
+    "createdAt": "2026-12-14T01:44:05.779Z",
+    "versionId": "9011815d-e58f-4b83-b222-052788608e1c",
     "workflowId": "cn53h7CvFFZi1TPo",
     "nodes": [
       {
@@ -1997,7 +1997,7 @@
           "nodeCredentialType": "salesforceOAuth2Api",
           "sendBody": true,
           "specifyBody": "json",
-          "jsonBody": "={{ JSON.stringify($('Build Salesforce payload').item.json.contact) }}",
+          "jsonBody": "=={{ JSON.stringify({\n  ...$('Build Salesforce payload').item.json.contact,\n  AccountId: '0015e00000DwTYRAA3',\n  RecordTypeId: '0125e0000006nifAAA'\n}) }}",
           "options": {}
         },
         "id": "d964aa17-87b5-4d25-9027-bfb28c3c93b3",
@@ -2570,7 +2570,7 @@
     "name": null,
     "description": null
   },
-  "activeVersionId": "df27dbd6-e283-415e-8e21-06ac325b768d",
+  "activeVersionId": "9011815d-e58f-4b83-b222-052788608e1c",
   "connections": {
     "Merge1": {
       "main": [
@@ -4953,7 +4953,7 @@
         "nodeCredentialType": "salesforceOAuth2Api",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify($('Build Salesforce payload').item.json.contact) }}",
+        "jsonBody": "=={{ JSON.stringify({\n  ...$('Build Salesforce payload').item.json.contact,\n  AccountId: '0015e00000DwTYRAA3',\n  RecordTypeId: '0125e0000006nifAAA'\n}) }}",
         "options": {}
       },
       "id": "d964aa17-87b5-4d25-9027-bfb28c3c93b3",
@@ -5159,6 +5159,6 @@
   "staticData": null,
   "tags": [],
   "triggerCount": 1,
-  "updatedAt": "2026-11-26T07:39:11.931Z",
-  "versionId": "df27dbd6-e283-415e-8e21-06ac325b768d"
+  "updatedAt": "2026-12-14T01:44:05.775Z",
+  "versionId": "9011815d-e58f-4b83-b222-052788608e1c"
 }
